@@ -45,22 +45,22 @@
 
   <div class="app-frame" id="app-root">
     <!-- ====================================================================
-         1. PANTALLA DE BIENVENIDA Y DESBLOQUEO POR CÓDIGO
+         1. PANTALLA DE INICIO (MINI-LANDING DE ALTA CONVERSIÓN)
          ==================================================================== -->
-    <main id="view-welcome" class="view view-welcome hidden" aria-label="Bienvenida y acceso">
-      <div class="welcome-inner">
-        <div class="brand-emblem" aria-hidden="true">
-          <img src="/icons/icon.svg" alt="" width="68" height="68" />
+    <main id="view-welcome" class="view view-welcome hidden" aria-label="Enero Claro: Estructura Flexible">
+      <!-- Barra superior discreta con acceso rápido "Ya tengo código" -->
+      <header class="landing-topbar">
+        <div class="landing-brand-mini">
+          <img src="/icons/icon.svg" alt="" width="28" height="28" class="brand-mini-icon" />
+          <span class="landing-brand-label">Enero Claro</span>
         </div>
+        <button type="button" id="btn-open-code-sheet" class="pill-code-btn">
+          <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Ya tengo código</span>
+        </button>
+      </header>
 
-        <p class="eyebrow" id="welcome-professional">Psicología Clínica Basada en Evidencia</p>
-        <h1 class="display-title">Enero Claro</h1>
-        <p class="display-subtitle">Estructura Flexible</p>
-
-        <p class="welcome-lead">
-          Un acompañamiento diario de 3 minutos para sostener tus hábitos con calma, flexibilidad y respaldo clínico — sin caer en el «todo o nada».
-        </p>
-
+      <div class="landing-sections">
         <!-- Aviso preventivo automático en iOS Safari (no standalone) -->
         <aside id="ios-install-warning" class="ios-warning-banner hidden" role="note" aria-label="Aviso importante para iPhone">
           <div class="ios-warning-icon" aria-hidden="true">
@@ -76,51 +76,213 @@
           </div>
         </aside>
 
-        <section class="card unlock-card" aria-labelledby="unlock-heading">
-          <h2 id="unlock-heading" class="card-title">Ingresa tu código de acceso</h2>
-          <p class="card-caption">Introduce el código de tu plan para desbloquear tu recorrido diario.</p>
+        <!-- SCROLL 1: HERO LIMPIO -->
+        <section class="landing-hero" aria-labelledby="hero-title">
+          <p class="hero-badge" id="welcome-professional">
+            Psicólogos Cerca de Ti · Psicología basada en evidencia
+          </p>
+          <h1 id="hero-title" class="display-title hero-title">Enero Claro</h1>
+          <p class="display-subtitle hero-eyebrow-sub">Estructura Flexible</p>
 
-          <form id="unlock-form" class="unlock-form" novalidate>
-            <label for="code-input" class="sr-only">Código de acceso</label>
-            <input
-              id="code-input"
-              name="code"
-              type="text"
-              autocomplete="off"
-              autocapitalize="characters"
-              spellcheck="false"
-              placeholder="Ej. ENERO14 o ENERO21"
-              class="text-input code-input"
-              required
-            />
-            <p id="code-error" class="form-error hidden" role="alert"></p>
+          <p class="hero-subtitle">
+            Construye una rutina flexible en 3 minutos al día, sin listas imposibles ni culpa.
+          </p>
 
-            <button type="submit" class="btn btn-primary btn-full">
-              <span>Desbloquear mi plan</span>
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </button>
-          </form>
-
-          <div class="welcome-secondary-actions">
+          <div class="hero-cta-group">
+            <a href="#landing-plans" id="btn-hero-see-plans" class="btn btn-primary btn-full btn-lg">
+              <span>Ver planes ($99 / $149)</span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            </a>
             <button type="button" id="btn-try-demo" class="btn btn-secondary btn-full">
               <span>Probar Día 1 gratis</span>
             </button>
-
-            <button type="button" id="btn-get-code" class="link-subtle get-code-link">
-              ¿Aún no tienes tu código? Consíguelo aquí
-            </button>
           </div>
 
-          <div class="plan-hints">
-            <span class="plan-chip">Plan 14 días · $99 MXN</span>
-            <span class="plan-chip">Plan 21 días · $149 MXN</span>
+          <p class="privacy-note">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Acceso inmediato en tu celular · Tus notas se guardan privadas en tu dispositivo.
+          </p>
+        </section>
+
+        <!-- SCROLL 2: VISTA PREVIA INTERACTIVA (MOCKUP REAL DEL DÍA 1) -->
+        <section class="landing-preview-section" aria-labelledby="preview-heading">
+          <div class="landing-section-head">
+            <p class="eyebrow">Vista previa interactiva</p>
+            <h2 id="preview-heading" class="section-title">Así se ve tu pausa diaria</h2>
+            <p class="section-subtitle">
+              Toca el acordeón clínico o mueve la escala para sentir la experiencia antes de elegir tu plan.
+            </p>
+          </div>
+
+          <div class="card preview-mockup-card">
+            <div class="preview-top-meta">
+              <span class="phase-label">Día 1 · Limpieza y Enfoque</span>
+              <span class="time-badge">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>3 min</span>
+              </span>
+            </div>
+
+            <h3 class="preview-day-title">Soltar el 'más de lo mismo'</h3>
+            <p class="preview-excerpt">
+              Cada enero intentamos resolver el agotamiento con más exigencia y listas eternas. Hoy no vas a planear todo tu año: solo vas a soltar la estrategia repetitiva que ya demostró que no te funciona.
+            </p>
+
+            <!-- Acordeón fluido de Base Clínica en la vista previa -->
+            <div class="accordion preview-accordion">
+              <button
+                type="button"
+                id="preview-accordion-trigger"
+                class="accordion-trigger"
+                aria-expanded="false"
+                aria-controls="preview-accordion-panel"
+              >
+                <span class="accordion-title-group">
+                  <svg class="icon icon-sm accordion-book-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                  <span>¿Por qué funciona esto? (Base clínica)</span>
+                </span>
+                <svg class="icon icon-sm accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="preview-accordion-panel" class="accordion-collapse" aria-hidden="true">
+                <div class="accordion-collapse-inner">
+                  <div class="accordion-panel">
+                    <div class="clinical-grid">
+                      <div class="clinical-item">
+                        <span class="clinical-label">Respaldo clínico</span>
+                        <p class="clinical-value">
+                          Terapia Breve Orientada a Soluciones y Estratégica — Steve de Shazer · Paul Watzlawick (MRI de Palo Alto)
+                        </p>
+                      </div>
+                      <div class="clinical-item">
+                        <span class="clinical-label">Por qué funciona</span>
+                        <p class="clinical-value clinical-explanation">
+                          Interrumpir soluciones intentadas que agotan y medir avances en escala 1–10 reduce el pensamiento "todo o nada" desde el primer día.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Deslizador interactivo 1-10 de muestra -->
+            <div class="preview-scale-block">
+              <div class="preview-scale-header">
+                <span class="clinical-label">Escala interactiva (1–10)</span>
+                <span class="preview-scale-readout">
+                  <strong id="preview-scale-val">6</strong>/10 ·
+                  <span id="preview-scale-label">Equilibrio en construcción</span>
+                </span>
+              </div>
+              <input
+                type="range"
+                id="preview-scale-slider"
+                class="scale-slider"
+                min="1"
+                max="10"
+                step="1"
+                value="6"
+                aria-label="Prueba el deslizador de escala del 1 al 10"
+              />
+            </div>
           </div>
         </section>
 
-        <p class="privacy-note">
-          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          Tus respuestas y avance se guardan de forma privada en este dispositivo.
-        </p>
+        <!-- SCROLL 3: QUÉ INCLUYE + PLANES -->
+        <section class="landing-features-section" aria-labelledby="features-heading">
+          <div class="landing-section-head">
+            <p class="eyebrow">Diseñado para la vida real</p>
+            <h2 id="features-heading" class="section-title">Qué incluye Enero Claro</h2>
+          </div>
+
+          <div class="features-list">
+            <div class="feature-item">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+              </div>
+              <div>
+                <h3 class="feature-title">3 minutos al día con respaldo científico</h3>
+                <p class="feature-desc">Lectura breve, base clínica real (TBOS, ACT, Enfoque Sistémico) y una micro-acción concreta.</p>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Notificaciones recordatorias</h3>
+                <p class="feature-desc">Elige tu horario ideal (mañana, mediodía o noche) para sostener el ritmo sin saturarte.</p>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Mapa visual de progreso</h3>
+                <p class="feature-desc">Camino día a día, gráfica comparativa Día 1 vs. cierre y tarjetas de logro descargables.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CIERRE: AMBOS PLANES -->
+        <section id="landing-plans" class="landing-plans-section" aria-labelledby="plans-heading">
+          <div class="landing-section-head">
+            <p class="eyebrow">Pago único · Acceso inmediato</p>
+            <h2 id="plans-heading" class="section-title">Elige tu ritmo para enero</h2>
+          </div>
+
+          <div class="purchase-plans">
+            <div class="plan-offer-card">
+              <div class="plan-offer-head">
+                <div>
+                  <h3 class="plan-offer-name">Plan 14 días</h3>
+                  <p class="plan-offer-sub">Limpieza, enfoque y diseño sistémico</p>
+                </div>
+                <div class="plan-price-col">
+                  <span class="plan-offer-price" id="landing-price-14">$99 MXN</span>
+                  <span class="launch-price-tag">Precio de lanzamiento</span>
+                </div>
+              </div>
+              <p class="plan-offer-desc">
+                Ideal para superar las dos primeras semanas de enero con estructura flexible y resumen evolutivo.
+              </p>
+              <a id="landing-buy-14" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-full">
+                Elegir Plan 14 días ($99 MXN)
+              </a>
+            </div>
+
+            <div class="plan-offer-card is-featured">
+              <div class="plan-offer-badge">Más elegido · Consolidación</div>
+              <div class="plan-offer-head">
+                <div>
+                  <h3 class="plan-offer-name">Plan 21 días</h3>
+                  <p class="plan-offer-sub">Programa completo + prevención de recaídas</p>
+                </div>
+                <div class="plan-price-col">
+                  <span class="plan-offer-price" id="landing-price-21">$149 MXN</span>
+                  <span class="launch-price-tag">Precio de lanzamiento</span>
+                </div>
+              </div>
+              <p class="plan-offer-desc">
+                Incluye los 21 días completos, defusión cognitiva, manejo del aburrimiento y mapa de mantenimiento para febrero.
+              </p>
+              <a id="landing-buy-21" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full">
+                Elegir Plan 21 días ($149 MXN)
+              </a>
+            </div>
+          </div>
+
+          <p class="patient-note">
+            ¿Ya eres paciente activo en consulta?
+            <a id="landing-patient-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+              Pide tu código preferencial directo por WhatsApp.
+            </a>
+          </p>
+        </section>
       </div>
     </main>
 
@@ -318,19 +480,23 @@
                 </span>
                 <svg class="icon icon-sm accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </button>
-              <div id="clinical-accordion-panel" class="accordion-panel" hidden>
-                <div class="clinical-grid">
-                  <div class="clinical-item">
-                    <span class="clinical-label">Técnica / Enfoque</span>
-                    <p id="clinical-technique" class="clinical-value"></p>
-                  </div>
-                  <div class="clinical-item">
-                    <span class="clinical-label">Autores y respaldo</span>
-                    <p id="clinical-authors" class="clinical-value"></p>
-                  </div>
-                  <div class="clinical-item">
-                    <span class="clinical-label">Fundamento</span>
-                    <p id="clinical-explanation" class="clinical-value clinical-explanation"></p>
+              <div id="clinical-accordion-panel" class="accordion-collapse" aria-hidden="true">
+                <div class="accordion-collapse-inner">
+                  <div class="accordion-panel">
+                    <div class="clinical-grid">
+                      <div class="clinical-item">
+                        <span class="clinical-label">Técnica / Enfoque</span>
+                        <p id="clinical-technique" class="clinical-value"></p>
+                      </div>
+                      <div class="clinical-item">
+                        <span class="clinical-label">Autores y respaldo</span>
+                        <p id="clinical-authors" class="clinical-value"></p>
+                      </div>
+                      <div class="clinical-item">
+                        <span class="clinical-label">Fundamento</span>
+                        <p id="clinical-explanation" class="clinical-value clinical-explanation"></p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -405,6 +571,22 @@
                 Ir al siguiente día
               </button>
             </div>
+
+            <!-- Puente clínico inteligente (solo si la escala guardada es 1, 2 o 3) -->
+            <aside id="clinical-bridge-card" class="clinical-bridge-card hidden" aria-label="Acompañamiento profesional">
+              <div class="clinical-bridge-icon" aria-hidden="true">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              </div>
+              <div class="clinical-bridge-body">
+                <p>
+                  Cuando el desgaste lleva tiempo, una guía ayuda, pero el acompañamiento personalizado acelera el cambio.
+                </p>
+                <a id="btn-clinical-bridge" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm clinical-bridge-btn">
+                  <span>Agendar valoración / terapia</span>
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                </a>
+              </div>
+            </aside>
 
             <!-- Tarjeta compartible 9:16 para hitos (Días 7, 14 y 21) -->
             <div id="milestone-card-box" class="milestone-card-box hidden">
@@ -556,6 +738,7 @@
          ==================================================================== -->
     <div id="modal-guide" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-guide-title">
       <div class="modal-sheet">
+        <div class="sheet-handle-bar" aria-hidden="true"><span class="sheet-handle"></span></div>
         <div class="modal-header">
           <h2 id="modal-guide-title" class="modal-title">App y recordatorios</h2>
           <button type="button" class="icon-btn modal-close" data-close-modal="modal-guide" aria-label="Cerrar">
@@ -584,6 +767,7 @@
          ==================================================================== -->
     <div id="modal-settings" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
       <div class="modal-sheet">
+        <div class="sheet-handle-bar" aria-hidden="true"><span class="sheet-handle"></span></div>
         <div class="modal-header">
           <h2 id="modal-settings-title" class="modal-title">Mi plan y ajustes</h2>
           <button type="button" class="icon-btn modal-close" data-close-modal="modal-settings" aria-label="Cerrar">
@@ -685,6 +869,7 @@
          ==================================================================== -->
     <div id="modal-purchase" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-purchase-title">
       <div class="modal-sheet">
+        <div class="sheet-handle-bar" aria-hidden="true"><span class="sheet-handle"></span></div>
         <div class="modal-header">
           <h2 id="modal-purchase-title" class="modal-title">Continúa tu Enero Claro</h2>
           <button type="button" class="icon-btn modal-close" data-close-modal="modal-purchase" aria-label="Cerrar">
@@ -756,6 +941,7 @@
          ==================================================================== -->
     <div id="modal-payment-confirmed" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-payment-title">
       <div class="modal-sheet">
+        <div class="sheet-handle-bar" aria-hidden="true"><span class="sheet-handle"></span></div>
         <div class="modal-header">
           <h2 id="modal-payment-title" class="modal-title">Acceso activado</h2>
           <button type="button" class="icon-btn modal-close" data-close-modal="modal-payment-confirmed" aria-label="Cerrar">
@@ -788,6 +974,51 @@
 
           <button type="button" id="btn-payment-continue" class="btn btn-primary btn-full btn-lg">
             Continuar a mi plan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         MODAL 5: INGRESAR CÓDIGO DE ACCESO (BOTTOM SHEET "YA TENGO CÓDIGO")
+         ==================================================================== -->
+    <div id="modal-code" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-code-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle-bar" aria-hidden="true"><span class="sheet-handle"></span></div>
+        <div class="modal-header">
+          <h2 id="modal-code-title" class="modal-title">Ingresa tu código</h2>
+          <button type="button" class="icon-btn modal-close" data-close-modal="modal-code" aria-label="Cerrar">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="card-caption">
+            Introduce tu código de acceso (<strong>ENERO14</strong> o <strong>ENERO21</strong>) para desbloquear tu recorrido diario.
+          </p>
+
+          <form id="unlock-form" class="unlock-form" novalidate>
+            <label for="code-input" class="sr-only">Código de acceso</label>
+            <input
+              id="code-input"
+              name="code"
+              type="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="Ej. ENERO14 o ENERO21"
+              class="text-input code-input"
+              required
+            />
+            <p id="code-error" class="form-error hidden" role="alert"></p>
+
+            <button type="submit" class="btn btn-primary btn-full btn-lg">
+              <span>Desbloquear mi plan</span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </form>
+
+          <button type="button" id="btn-code-see-plans" class="btn btn-ghost btn-full">
+            ¿Aún no tienes tu código? Ver planes ($99 / $149)
           </button>
         </div>
       </div>

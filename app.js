@@ -834,10 +834,51 @@
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
+  function updatePreviewSliderVisuals(val) {
+    const num = Number(val);
+    const pct = ((num - 1) / 9) * 100;
+    const slider = document.getElementById("preview-scale-slider");
+    if (!slider) return;
+    slider.style.setProperty("--slider-pct", `${pct}%`);
+    const valEl = document.getElementById("preview-scale-val");
+    const labelEl = document.getElementById("preview-scale-label");
+    if (valEl) valEl.textContent = String(num);
+    if (labelEl) labelEl.textContent = getScaleLabel(num);
+  }
+
   function renderWelcome() {
     const profEl = document.getElementById("welcome-professional");
     if (profEl && CONFIG.NOMBRE_PROFESIONAL) {
       profEl.textContent = CONFIG.NOMBRE_PROFESIONAL;
+    }
+
+    // Poblar enlaces y precios de la mini-landing
+    const price14 = CONFIG.PRECIOS?.PLAN_14 || "$99 MXN";
+    const price21 = CONFIG.PRECIOS?.PLAN_21 || "$149 MXN";
+    const lp14 = document.getElementById("landing-price-14");
+    const lp21 = document.getElementById("landing-price-21");
+    const lb14 = document.getElementById("landing-buy-14");
+    const lb21 = document.getElementById("landing-buy-21");
+    const lwa = document.getElementById("landing-patient-whatsapp");
+
+    if (lp14) lp14.textContent = price14;
+    if (lp21) lp21.textContent = price21;
+    if (lb14) {
+      lb14.href = CONFIG.ENLACE_COMPRA_14_DIAS || "#";
+      lb14.textContent = `Elegir Plan 14 días (${price14})`;
+    }
+    if (lb21) {
+      lb21.href = CONFIG.ENLACE_COMPRA_21_DIAS || CONFIG.ENLACE_UPGRADE_21_DIAS || "#";
+      lb21.textContent = `Elegir Plan 21 días (${price21})`;
+    }
+    if (lwa) {
+      lwa.href = CONFIG.ENLACE_CONSULTA_WHATSAPP || "#";
+    }
+
+    // Inicializar deslizador de vista previa interactiva
+    const previewSlider = document.getElementById("preview-scale-slider");
+    if (previewSlider) {
+      updatePreviewSliderVisuals(previewSlider.value || 6);
     }
 
     // Aviso preventivo en iOS Safari (cuando aún no está instalada como PWA)
@@ -955,11 +996,12 @@
       .map((p) => `<p>${escapeHtml(p)}</p>`)
       .join("");
 
-    // 3. Acordeón Base Clínica
+    // 3. Acordeón Base Clínica (fluido con grid-template-rows)
     const accTrigger = document.getElementById("clinical-accordion-trigger");
     const accPanel = document.getElementById("clinical-accordion-panel");
     accTrigger.setAttribute("aria-expanded", "false");
-    accPanel.hidden = true;
+    accPanel.classList.remove("is-open");
+    accPanel.setAttribute("aria-hidden", "true");
 
     const bc = dayData.baseClinica || {};
     document.getElementById("clinical-technique").textContent = bc.tecnica || "";
@@ -984,7 +1026,7 @@
       ? "Modo demo temporal (no guarda código)"
       : "Se guarda automáticamente en este dispositivo";
 
-    // 6. Botón completar + feedback + tarjeta de logro (Días 7, 14 y 21)
+    // 6. Botón completar + feedback + puente clínico + tarjeta de logro (Días 7, 14 y 21)
     const completeBtn = document.getElementById("btn-complete-day");
     const feedbackBox = document.getElementById("day-completion-feedback");
     const feedbackNextBtn = document.getElementById("btn-feedback-next");
@@ -1019,6 +1061,17 @@
     } else {
       completeBtn.querySelector("span").textContent = `Completar Día ${safeDay}`;
       feedbackBox.classList.add("hidden");
+    }
+
+    // Puente clínico inteligente a terapia cuando la escala guardada es 1, 2 o 3
+    const bridgeCard = document.getElementById("clinical-bridge-card");
+    const bridgeBtn = document.getElementById("btn-clinical-bridge");
+    const showBridge = Boolean(savedEntry?.completed && Number(savedEntry.scale) <= 3);
+    if (bridgeCard) {
+      bridgeCard.classList.toggle("hidden", !showBridge);
+    }
+    if (bridgeBtn) {
+      bridgeBtn.href = CONFIG.ENLACE_CONSULTA_WHATSAPP || "#";
     }
 
     // Mostrar botón "Descargar tarjeta de logro" en los días 7, 14 y 21
@@ -1185,20 +1238,44 @@
               metaText = `${d.tiempoEstimado || "3 min"} · Disponible`;
             }
 
+            const rowClasses = [
+              "timeline-row",
+              completed ? "is-completed" : "",
+              isCurrent ? "is-current" : "",
+              isTomorrow ? "is-tomorrow" : isLocked ? "is-locked" : ""
+            ]
+              .filter(Boolean)
+              .join(" ");
+
+            const nodeContent = completed
+              ? `<svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`
+              : isTomorrow
+              ? `<svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`
+              : isLocked
+              ? `<svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="10" x="5" y="11" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`
+              : `${d.dia}`;
+
             return `
-              <button
-                type="button"
-                class="${classes}"
-                data-map-day="${d.dia}"
-                ${isLocked ? 'aria-disabled="true"' : ""}
-              >
-                <span class="map-day-num">${d.dia}</span>
-                <span class="map-day-info">
-                  <p class="map-day-title">${escapeHtml(d.titulo)}</p>
-                  <p class="map-day-meta">${escapeHtml(metaText)}</p>
-                </span>
-                <span class="map-day-status">${statusHtml}</span>
-              </button>
+              <div class="${rowClasses}">
+                <div class="timeline-rail" aria-hidden="true">
+                  <span class="timeline-line"></span>
+                  <span class="timeline-node">${nodeContent}</span>
+                </div>
+                <div class="timeline-card-wrap">
+                  <button
+                    type="button"
+                    class="${classes}"
+                    data-map-day="${d.dia}"
+                    ${isLocked ? 'aria-disabled="true"' : ""}
+                  >
+                    <span class="map-day-info">
+                      <p class="map-day-title">Día ${d.dia} · ${escapeHtml(d.titulo)}</p>
+                      <p class="map-day-meta">${escapeHtml(metaText)}</p>
+                    </span>
+                    <span class="map-day-status">${statusHtml}</span>
+                  </button>
+                </div>
+              </div>
             `;
           })
           .join("");
@@ -1230,7 +1307,7 @@
                   : ""
               }
             </div>
-            <div class="day-list">${cardsHtml}</div>
+            <div class="timeline-list">${cardsHtml}</div>
             ${lockBannerHtml}
           </section>
         `;
@@ -1626,12 +1703,22 @@
     const modal = document.getElementById(modalId);
     if (!modal) return;
 
+    const sheet = modal.querySelector(".modal-sheet");
+    if (sheet) {
+      sheet.classList.remove("is-dragging", "is-settling");
+      sheet.style.transform = "";
+    }
+
     if (modalId === "modal-guide") {
       renderNotifControls("modal-notif-container");
       renderInstallGuide("modal-install-container");
       if (options?.tab) setGuideTab(options.tab);
     } else if (modalId === "modal-settings") {
       refreshSettingsModalContent();
+    } else if (modalId === "modal-code") {
+      const err = document.getElementById("code-error");
+      if (err) err.classList.add("hidden");
+      setTimeout(() => document.getElementById("code-input")?.focus(), 120);
     }
 
     modal.classList.remove("hidden");
@@ -1641,15 +1728,99 @@
   function closeModal(modalId) {
     const modal = document.getElementById(modalId);
     if (!modal) return;
+    const sheet = modal.querySelector(".modal-sheet");
+    if (sheet) {
+      sheet.classList.remove("is-dragging", "is-settling");
+      sheet.style.transform = "";
+    }
     modal.classList.add("hidden");
     document.body.style.overflow = "";
+  }
+
+  /**
+   * Patrón open-ui: Bottom sheets arrastrables hacia abajo en móvil.
+   * Separa el seguimiento 1:1 del gesto de la animación de liberación.
+   */
+  function initBottomSheetGestures() {
+    document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+      const sheet = overlay.querySelector(".modal-sheet");
+      const handle = overlay.querySelector(".sheet-handle-bar");
+      if (!sheet || !handle) return;
+
+      let startY = 0;
+      let currentDy = 0;
+      let dragging = false;
+
+      handle.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        startY = e.clientY;
+        currentDy = 0;
+        sheet.classList.remove("is-settling");
+        sheet.classList.add("is-dragging");
+        handle.setPointerCapture?.(e.pointerId);
+      });
+
+      handle.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dy = Math.max(0, e.clientY - startY);
+        currentDy = dy;
+        sheet.style.transform = `translateY(${dy}px)`;
+      });
+
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        sheet.classList.remove("is-dragging");
+        if (currentDy > 90) {
+          closeModal(overlay.id);
+        } else {
+          sheet.classList.add("is-settling");
+          sheet.style.transform = "translateY(0)";
+          setTimeout(() => {
+            sheet.classList.remove("is-settling");
+            sheet.style.transform = "";
+          }, 260);
+        }
+      };
+
+      handle.addEventListener("pointerup", endDrag);
+      handle.addEventListener("pointercancel", endDrag);
+    });
+  }
+
+  function toggleFluidAccordion(triggerId, panelId) {
+    const trigger = document.getElementById(triggerId);
+    const panel = document.getElementById(panelId);
+    if (!trigger || !panel) return;
+    const expanded = trigger.getAttribute("aria-expanded") === "true";
+    const next = !expanded;
+    trigger.setAttribute("aria-expanded", String(next));
+    panel.classList.toggle("is-open", next);
+    panel.setAttribute("aria-hidden", String(!next));
   }
 
   // ==========================================================================
   // MANEJADORES DE EVENTOS
   // ==========================================================================
   function bindEvents() {
-    // 1. Pantalla de bienvenida: código, demo, enlace de compra, guía iOS
+    // 1. Mini-landing y bottom sheet "Ya tengo código"
+    document.getElementById("btn-open-code-sheet")?.addEventListener("click", () => {
+      openModal("modal-code");
+    });
+
+    document.getElementById("btn-code-see-plans")?.addEventListener("click", () => {
+      closeModal("modal-code");
+      document.getElementById("landing-plans")?.scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("preview-accordion-trigger")?.addEventListener("click", () => {
+      toggleFluidAccordion("preview-accordion-trigger", "preview-accordion-panel");
+    });
+
+    document.getElementById("preview-scale-slider")?.addEventListener("input", (e) => {
+      updatePreviewSliderVisuals(e.target.value);
+    });
+
     document.getElementById("unlock-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("code-input");
@@ -1672,6 +1843,7 @@
 
       demoMode = false;
       errorEl.classList.add("hidden");
+      closeModal("modal-code");
       state.onboardingCompleted = false;
       state.onboardingStep = 1;
       state.currentDay = 1;
@@ -1687,13 +1859,6 @@
       renderApp();
     });
 
-    // "¿Aún no tienes tu código? Consíguelo aquí"
-    document.getElementById("btn-get-code").addEventListener("click", () => {
-      openPurchaseModal(
-        "Elige tu plan de Enero Claro para recibir tu código de acceso y comenzar hoy mismo."
-      );
-    });
-
     // Enlace "Ver cómo hacerlo en 2 pasos" del aviso iOS
     document.getElementById("btn-ios-how").addEventListener("click", () => {
       openModal("modal-guide", { tab: "install" });
@@ -1704,7 +1869,7 @@
     document.getElementById("btn-demo-enter-code").addEventListener("click", () => {
       demoMode = false;
       renderApp();
-      document.getElementById("code-input")?.focus();
+      openModal("modal-code");
     });
 
     document.getElementById("btn-purchase-have-code").addEventListener("click", () => {
@@ -1712,8 +1877,8 @@
       demoMode = false;
       if (!state.plan) {
         renderApp();
-        document.getElementById("code-input")?.focus();
       }
+      openModal("modal-code");
     });
 
     // 2. Onboarding (3 pasos)
@@ -1805,13 +1970,9 @@
       renderApp();
     });
 
-    // Acordeón base clínica
+    // Acordeón fluido de base clínica
     document.getElementById("clinical-accordion-trigger").addEventListener("click", () => {
-      const trigger = document.getElementById("clinical-accordion-trigger");
-      const panel = document.getElementById("clinical-accordion-panel");
-      const expanded = trigger.getAttribute("aria-expanded") === "true";
-      trigger.setAttribute("aria-expanded", String(!expanded));
-      panel.hidden = expanded;
+      toggleFluidAccordion("clinical-accordion-trigger", "clinical-accordion-panel");
     });
 
     // Slider de escala
@@ -1921,8 +2082,11 @@
         closeModal("modal-settings");
         closeModal("modal-purchase");
         closeModal("modal-payment-confirmed");
+        closeModal("modal-code");
       }
     });
+
+    initBottomSheetGestures();
 
     // Botones del modal de confirmación de pago (?unlock=...)
     document.getElementById("btn-copy-unlocked-code").addEventListener("click", async () => {

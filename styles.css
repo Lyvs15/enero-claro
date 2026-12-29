@@ -2148,3 +2148,539 @@ body {
   line-height: 1.5;
   text-align: left;
 }
+
+/* ==========================================================================
+   UPGRADE VISUAL OPEN-UI: MINI-LANDING, SOMBRAS MULTICAPA, BOTTOM SHEETS,
+   ACORDEÓN FLUIDO, TIMELINE VERTICAL EN MAPA Y PUENTE CLÍNICO
+   ========================================================================== */
+
+:root {
+  --shadow-card:
+    0 1px 1px rgba(30, 30, 30, 0.03),
+    0 4px 10px -4px rgba(30, 30, 30, 0.05),
+    0 18px 34px -18px rgba(30, 30, 30, 0.11);
+  --shadow-card-hover:
+    0 2px 4px rgba(30, 30, 30, 0.04),
+    0 10px 22px -10px rgba(30, 30, 30, 0.1),
+    0 24px 44px -22px rgba(30, 30, 30, 0.14);
+  --shadow-sheet:
+    0 -2px 8px rgba(30, 30, 30, 0.04),
+    0 -14px 36px -8px rgba(30, 30, 30, 0.16),
+    0 20px 50px -12px rgba(30, 30, 30, 0.22);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tactile press feedback (scale 0.98) */
+.btn,
+.icon-btn,
+.nav-pill,
+.pill-code-btn,
+.accordion-trigger,
+.schedule-option,
+.map-day-card:not(.is-locked):not(.is-tomorrow) {
+  transition:
+    transform 0.14s var(--ease-spring),
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.2s ease,
+    color 0.16s ease;
+}
+
+.btn:active,
+.icon-btn:active,
+.nav-pill:active,
+.pill-code-btn:active,
+.accordion-trigger:active,
+.schedule-option:active,
+.map-day-card:not(.is-locked):not(.is-tomorrow):active {
+  transform: scale(0.98);
+}
+
+/* ==========================================================================
+   MINI-LANDING DE INICIO (#view-welcome)
+   ========================================================================== */
+.view-welcome {
+  display: block;
+  padding: 0 0 calc(28px + var(--safe-bottom));
+}
+
+.landing-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(12px + var(--safe-top)) 18px 12px;
+  background: rgba(248, 247, 244, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.landing-brand-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.landing-brand-label {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.pill-code-btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(30, 30, 30, 0.05);
+  white-space: nowrap;
+}
+
+.pill-code-btn:hover {
+  border-color: var(--accent-border);
+  background: #FFFBF9;
+  color: var(--accent-dark);
+}
+
+.landing-sections {
+  padding: 20px 18px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+/* Scroll 1: Hero */
+.landing-hero {
+  text-align: center;
+  padding-top: 8px;
+}
+
+.hero-badge {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-dark);
+  box-shadow: 0 2px 8px -4px rgba(30, 30, 30, 0.08);
+}
+
+.hero-title {
+  font-size: clamp(2.25rem, 8.5vw, 2.75rem);
+  letter-spacing: -0.03em;
+}
+
+.hero-eyebrow-sub {
+  margin-top: 4px;
+  font-size: 1.18rem;
+  color: var(--text-secondary);
+}
+
+.hero-subtitle {
+  margin: 16px auto 24px;
+  max-width: 34ch;
+  font-size: 1rem;
+  line-height: 1.62;
+  color: var(--text-secondary);
+}
+
+.hero-cta-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Scroll 2: Vista previa interactiva */
+.landing-section-head {
+  margin-bottom: 14px;
+}
+
+.preview-mockup-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-color: rgba(30, 30, 30, 0.09);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.preview-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.preview-day-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.preview-excerpt {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.preview-accordion {
+  padding-top: 12px;
+}
+
+.preview-scale-block {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.preview-scale-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.preview-scale-header .clinical-label {
+  margin-bottom: 0;
+}
+
+.preview-scale-readout {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.preview-scale-readout strong {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  color: var(--accent-dark);
+}
+
+/* Scroll 3: Qué incluye */
+.features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
+}
+
+.feature-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.feature-title {
+  margin: 0 0 3px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.feature-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.landing-plans-section {
+  scroll-margin-top: 72px;
+}
+
+/* ==========================================================================
+   ACORDEÓN FLUIDO (CSS GRID-TEMPLATE-ROWS 0fr -> 1fr)
+   ========================================================================== */
+.accordion-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.28s var(--ease-spring),
+    opacity 0.22s ease;
+}
+
+.accordion-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ==========================================================================
+   BOTTOM SHEETS CON MANIJA Y ARRASTRE FLUIDO EN MÓVIL
+   ========================================================================== */
+.modal-overlay {
+  transition: opacity 0.2s ease;
+}
+
+.modal-sheet {
+  box-shadow: var(--shadow-sheet);
+  border-radius: 26px 26px 20px 20px;
+  animation: sheetSlideUp 0.28s var(--ease-spring);
+  will-change: transform;
+  touch-action: pan-y;
+}
+
+.modal-sheet.is-dragging {
+  transition: none !important;
+  animation: none !important;
+}
+
+.modal-sheet.is-settling {
+  transition: transform 0.26s var(--ease-spring);
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0.6;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sheet-handle-bar {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 4px;
+  background: var(--bg-surface);
+  cursor: grab;
+  touch-action: none;
+}
+
+.sheet-handle-bar:active {
+  cursor: grabbing;
+}
+
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(30, 30, 30, 0.16);
+}
+
+@media (min-width: 600px) {
+  .modal-sheet {
+    border-radius: 24px;
+  }
+  .sheet-handle-bar {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   MAPA DE DÍAS: CAMINO VERTICAL CONECTADO (TIMELINE DE PROGRESO)
+   ========================================================================== */
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.timeline-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.timeline-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timeline-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(30, 30, 30, 0.1);
+  z-index: 0;
+}
+
+.timeline-row:first-child .timeline-line {
+  top: 26px;
+}
+
+.timeline-row:last-child .timeline-line {
+  bottom: calc(100% - 26px);
+}
+
+.timeline-row.is-completed .timeline-line {
+  background: rgba(79, 114, 93, 0.42);
+}
+
+.timeline-node {
+  position: relative;
+  z-index: 1;
+  margin-top: 15px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 2px solid rgba(30, 30, 30, 0.18);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 4px var(--bg-canvas);
+}
+
+.timeline-row.is-completed .timeline-node {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: #FFFFFF;
+}
+
+.timeline-row.is-current .timeline-node {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--bg-canvas), 0 0 0 7px var(--accent-soft);
+}
+
+.timeline-row.is-tomorrow .timeline-node {
+  background: #FFF7F2;
+  border: 2px dashed var(--accent);
+  color: var(--accent-dark);
+}
+
+.timeline-row.is-locked .timeline-node {
+  background: var(--bg-subtle);
+  border-color: rgba(30, 30, 30, 0.12);
+  color: var(--text-muted);
+}
+
+.timeline-card-wrap {
+  min-width: 0;
+  padding-bottom: 10px;
+}
+
+.timeline-row:last-child .timeline-card-wrap {
+  padding-bottom: 0;
+}
+
+/* ==========================================================================
+   PUENTE CLÍNICO INTELIGENTE A TERAPIA (ESCALA 1–3)
+   ========================================================================== */
+.clinical-bridge-card {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FDF8F5 100%);
+  border: 1px solid var(--accent-border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  animation: fadeSlideIn 0.28s var(--ease-spring);
+}
+
+.clinical-bridge-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.clinical-bridge-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.clinical-bridge-body p {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.clinical-bridge-btn {
+  align-self: flex-start;
+}
+
+/* ==========================================================================
+   ACCESIBILIDAD: PREFERS-REDUCED-MOTION
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .btn:active,
+  .icon-btn:active,
+  .nav-pill:active,
+  .pill-code-btn:active,
+  .accordion-trigger:active,
+  .schedule-option:active,
+  .map-day-card:active {
+    transform: none !important;
+  }
+}

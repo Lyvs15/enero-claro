@@ -9,7 +9,7 @@
  *   ambos Service Workers conviven sin sobrescribirse ni interferir.
  */
 
-const CACHE_NAME = "enero-claro-v1.4.0";
+const CACHE_NAME = "enero-claro-v1.5.0";
 
 const APP_SHELL_ASSETS = [
   "/",

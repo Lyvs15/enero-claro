@@ -16,7 +16,7 @@ window.APP_CONFIG = {
    *    Ejemplo: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
    *    (Mientras deje este placeholder, la app funciona al 100% sin errores.)
    */
-  ONESIGNAL_APP_ID: "TU_ONESIGNAL_APP_ID_AQUI",
+  ONESIGNAL_APP_ID: "9efee55d-426d-4dcc-9011-ba9c55c1d8a0",
 
   /**
    * 2. LOS 2 LINKS DE PAGO DE MERCADO PAGO (Modal de compra)
