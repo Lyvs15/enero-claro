@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Enero Claro: Estructura Flexible</title>
-  <meta name="description" content="Guía psicoeducativa diaria basada en evidencia para construir estructura flexible sin culpa en 14 o 21 días." />
+  <meta name="description" content="Una guía interactiva de 3 minutos al día para construir hábitos reales y flexibles — sin listas imposibles, sin culpa y directo desde tu celular." />
   <link rel="canonical" href="https://enero.psicologoscercadeti.com/" />
 
   <!-- Open Graph / Compartir en WhatsApp y redes -->
@@ -12,17 +12,17 @@
   <meta property="og:locale" content="es_MX" />
   <meta property="og:url" content="https://enero.psicologoscercadeti.com/" />
   <meta property="og:site_name" content="Enero Claro: Estructura Flexible" />
-  <meta property="og:title" content="Enero Claro: Estructura Flexible" />
-  <meta property="og:description" content="Acompañamiento psicoeducativo diario de 3 minutos basado en evidencia para sostener hábitos sin caer en el todo o nada." />
+  <meta property="og:title" content="Enero Claro: Empieza enero con claridad, no con presión." />
+  <meta property="og:description" content="Una guía interactiva de 3 minutos al día para construir hábitos reales y flexibles — sin listas imposibles, sin culpa y directo desde tu celular." />
   <meta property="og:image" content="https://enero.psicologoscercadeti.com/icons/icon-512.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Enero Claro: Estructura Flexible" />
-  <meta name="twitter:description" content="Guía psicoeducativa diaria basada en evidencia para construir estructura flexible sin culpa." />
+  <meta name="twitter:description" content="Empieza enero con claridad, no con presión. 3 minutos al día con psicología basada en evidencia." />
   <meta name="twitter:image" content="https://enero.psicologoscercadeti.com/icons/icon-512.png" />
 
   <!-- PWA & iOS Safari Meta Tags -->
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#F8F7F4" />
+  <meta name="theme-color" content="#F6F4EF" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Enero Claro" />
@@ -30,7 +30,7 @@
   <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
 
-  <!-- Tipografía Editorial Clínica (con fallback del sistema sin conexión) -->
+  <!-- Tipografía Editorial Moderna (con fallback nativo sin conexión) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -45,22 +45,23 @@
 
   <div class="app-frame" id="app-root">
     <!-- ====================================================================
-         1. PANTALLA DE INICIO (MINI-LANDING DE ALTA CONVERSIÓN)
+         1. PANTALLA DE INICIO — MINI-LANDING EDITORIAL 2027
          ==================================================================== -->
     <main id="view-welcome" class="view view-welcome hidden" aria-label="Enero Claro: Estructura Flexible">
-      <!-- Barra superior discreta con acceso rápido "Ya tengo código" -->
       <header class="landing-topbar">
-        <div class="landing-brand-mini">
-          <img src="/icons/icon.svg" alt="" width="28" height="28" class="brand-mini-icon" />
-          <span class="landing-brand-label">Enero Claro</span>
+        <div class="landing-topbar-inner">
+          <div class="landing-brand-mini">
+            <img src="/icons/icon.svg" alt="" width="28" height="28" class="brand-mini-icon" />
+            <span class="landing-brand-label">Enero Claro</span>
+          </div>
+          <button type="button" id="btn-open-code-sheet" class="pill-code-btn">
+            <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Ya tengo código</span>
+          </button>
         </div>
-        <button type="button" id="btn-open-code-sheet" class="pill-code-btn">
-          <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span>Ya tengo código</span>
-        </button>
       </header>
 
-      <div class="landing-sections">
+      <div class="landing-container">
         <!-- Aviso preventivo automático en iOS Safari (no standalone) -->
         <aside id="ios-install-warning" class="ios-warning-banner hidden" role="note" aria-label="Aviso importante para iPhone">
           <div class="ios-warning-icon" aria-hidden="true">
@@ -76,210 +77,279 @@
           </div>
         </aside>
 
-        <!-- SCROLL 1: HERO LIMPIO -->
+        <!-- HERO CENTRADO (MÁX. 760PX) -->
         <section class="landing-hero" aria-labelledby="hero-title">
           <p class="hero-badge" id="welcome-professional">
             Psicólogos Cerca de Ti · Psicología basada en evidencia
           </p>
-          <h1 id="hero-title" class="display-title hero-title">Enero Claro</h1>
-          <p class="display-subtitle hero-eyebrow-sub">Estructura Flexible</p>
-
+          <h1 id="hero-title" class="display-title hero-title">
+            Empieza enero con claridad, no con presión.
+          </h1>
           <p class="hero-subtitle">
-            Construye una rutina flexible en 3 minutos al día, sin listas imposibles ni culpa.
+            Una guía interactiva de 3 minutos al día para construir hábitos reales y flexibles — sin listas imposibles, sin culpa y directo desde tu celular.
           </p>
 
           <div class="hero-cta-group">
-            <a href="#landing-plans" id="btn-hero-see-plans" class="btn btn-primary btn-full btn-lg">
-              <span>Ver planes ($99 / $149)</span>
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            <a href="#landing-plans" id="btn-hero-see-plans" class="btn btn-primary btn-lg">
+              <span>Elegir mi plan · Desde $99</span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </a>
-            <button type="button" id="btn-try-demo" class="btn btn-secondary btn-full">
-              <span>Probar Día 1 gratis</span>
+            <button type="button" id="btn-try-demo" class="btn btn-secondary btn-lg">
+              <span>Probar el Día 1 gratis</span>
             </button>
           </div>
 
-          <p class="privacy-note">
-            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            Acceso inmediato en tu celular · Tus notas se guardan privadas en tu dispositivo.
-          </p>
+          <ul class="trust-chips" aria-label="Beneficios rápidos">
+            <li class="trust-chip">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Pago único (sin suscripciones)</span>
+            </li>
+            <li class="trust-chip">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
+              <span>Sin descargar de tiendas</span>
+            </li>
+            <li class="trust-chip">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>100% privado en tu teléfono</span>
+            </li>
+          </ul>
         </section>
 
-        <!-- SCROLL 2: VISTA PREVIA INTERACTIVA (MOCKUP REAL DEL DÍA 1) -->
-        <section class="landing-preview-section" aria-labelledby="preview-heading">
+        <!-- MINI-SECCIÓN: ASÍ DE SIMPLE FUNCIONA (3 PASOS HORIZONTALES EN DESKTOP) -->
+        <section class="landing-steps-section" aria-labelledby="how-heading">
           <div class="landing-section-head">
-            <p class="eyebrow">Vista previa interactiva</p>
-            <h2 id="preview-heading" class="section-title">Así se ve tu pausa diaria</h2>
-            <p class="section-subtitle">
-              Toca el acordeón clínico o mueve la escala para sentir la experiencia antes de elegir tu plan.
-            </p>
+            <p class="eyebrow">Sin fricción desde el primer minuto</p>
+            <h2 id="how-heading" class="section-title">Así de simple funciona</h2>
           </div>
 
-          <div class="card preview-mockup-card">
-            <div class="preview-top-meta">
-              <span class="phase-label">Día 1 · Limpieza y Enfoque</span>
-              <span class="time-badge">
-                <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span>3 min</span>
-              </span>
+          <ol class="how-steps-grid">
+            <li class="card how-step-card">
+              <span class="how-step-num">01</span>
+              <h3 class="how-step-title">Eliges tu plan</h3>
+              <p class="how-step-desc">Pagas una sola vez con tarjeta o SPEI y entras al instante.</p>
+            </li>
+            <li class="card how-step-card">
+              <span class="how-step-num">02</span>
+              <h3 class="how-step-title">3 minutos al día</h3>
+              <p class="how-step-desc">Recibes tu aviso en el horario que elijas y haces tu micro-acción.</p>
+            </li>
+            <li class="card how-step-card">
+              <span class="how-step-num">03</span>
+              <h3 class="how-step-title">Avanzas sin culpa</h3>
+              <p class="how-step-desc">Tu progreso se guarda en tu mapa visual y tienes Plan B para días pesados.</p>
+            </li>
+          </ol>
+        </section>
+
+        <!-- VISTA PREVIA INTERACTIVA (MOCKUP REAL DEL DÍA 1) -->
+        <section class="landing-preview-section" aria-labelledby="preview-heading">
+          <div class="preview-split">
+            <div class="preview-intro">
+              <p class="eyebrow">Vista previa interactiva</p>
+              <h2 id="preview-heading" class="section-title">Así se ve tu pausa diaria</h2>
+              <p class="section-subtitle">
+                Nada de PDFs eternos que terminan olvidados. Toca el acordeón clínico o mueve la escala para probar la sensación real de cada día.
+              </p>
             </div>
 
-            <h3 class="preview-day-title">Soltar el 'más de lo mismo'</h3>
-            <p class="preview-excerpt">
-              Cada enero intentamos resolver el agotamiento con más exigencia y listas eternas. Hoy no vas a planear todo tu año: solo vas a soltar la estrategia repetitiva que ya demostró que no te funciona.
-            </p>
-
-            <!-- Acordeón fluido de Base Clínica en la vista previa -->
-            <div class="accordion preview-accordion">
-              <button
-                type="button"
-                id="preview-accordion-trigger"
-                class="accordion-trigger"
-                aria-expanded="false"
-                aria-controls="preview-accordion-panel"
-              >
-                <span class="accordion-title-group">
-                  <svg class="icon icon-sm accordion-book-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-                  <span>¿Por qué funciona esto? (Base clínica)</span>
+            <div class="card preview-mockup-card">
+              <div class="preview-top-meta">
+                <span class="phase-label">Día 1 · Limpieza y Enfoque</span>
+                <span class="time-badge">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span>3 min</span>
                 </span>
-                <svg class="icon icon-sm accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-              </button>
-              <div id="preview-accordion-panel" class="accordion-collapse" aria-hidden="true">
-                <div class="accordion-collapse-inner">
-                  <div class="accordion-panel">
-                    <div class="clinical-grid">
-                      <div class="clinical-item">
-                        <span class="clinical-label">Respaldo clínico</span>
-                        <p class="clinical-value">
-                          Terapia Breve Orientada a Soluciones y Estratégica — Steve de Shazer · Paul Watzlawick (MRI de Palo Alto)
-                        </p>
-                      </div>
-                      <div class="clinical-item">
-                        <span class="clinical-label">Por qué funciona</span>
-                        <p class="clinical-value clinical-explanation">
-                          Interrumpir soluciones intentadas que agotan y medir avances en escala 1–10 reduce el pensamiento "todo o nada" desde el primer día.
-                        </p>
+              </div>
+
+              <h3 class="preview-day-title">Soltar el 'más de lo mismo'</h3>
+              <p class="preview-excerpt">
+                Cada enero intentamos resolver el agotamiento con más exigencia y listas eternas. Hoy no vas a planear todo tu año: solo vas a soltar la estrategia repetitiva que ya demostró que no te funciona.
+              </p>
+
+              <!-- Acordeón fluido de Base Clínica -->
+              <div class="accordion preview-accordion">
+                <button
+                  type="button"
+                  id="preview-accordion-trigger"
+                  class="accordion-trigger"
+                  aria-expanded="false"
+                  aria-controls="preview-accordion-panel"
+                >
+                  <span class="accordion-title-group">
+                    <svg class="icon icon-sm accordion-book-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                    <span>¿Por qué funciona esto? (Base clínica)</span>
+                  </span>
+                  <svg class="icon icon-sm accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div id="preview-accordion-panel" class="accordion-collapse" aria-hidden="true">
+                  <div class="accordion-collapse-inner">
+                    <div class="accordion-panel">
+                      <div class="clinical-grid">
+                        <div class="clinical-item">
+                          <span class="clinical-label">Respaldo clínico</span>
+                          <p class="clinical-value">
+                            Terapia Breve Orientada a Soluciones y Estratégica — Steve de Shazer · Paul Watzlawick
+                          </p>
+                        </div>
+                        <div class="clinical-item">
+                          <span class="clinical-label">Por qué funciona</span>
+                          <p class="clinical-value clinical-explanation">
+                            Interrumpir estrategias repetitivas que agotan y medir avances en escala 1–10 reduce el pensamiento "todo o nada" desde el primer día.
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Deslizador interactivo 1-10 de muestra -->
-            <div class="preview-scale-block">
-              <div class="preview-scale-header">
-                <span class="clinical-label">Escala interactiva (1–10)</span>
-                <span class="preview-scale-readout">
-                  <strong id="preview-scale-val">6</strong>/10 ·
-                  <span id="preview-scale-label">Equilibrio en construcción</span>
-                </span>
+              <!-- Deslizador interactivo 1-10 -->
+              <div class="preview-scale-block">
+                <div class="preview-scale-header">
+                  <span class="clinical-label">Escala interactiva (1–10)</span>
+                  <span class="preview-scale-readout">
+                    <strong id="preview-scale-val">6</strong>/10 ·
+                    <span id="preview-scale-label">Equilibrio en construcción</span>
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  id="preview-scale-slider"
+                  class="scale-slider"
+                  min="1"
+                  max="10"
+                  step="1"
+                  value="6"
+                  aria-label="Prueba el deslizador de escala del 1 al 10"
+                />
               </div>
-              <input
-                type="range"
-                id="preview-scale-slider"
-                class="scale-slider"
-                min="1"
-                max="10"
-                step="1"
-                value="6"
-                aria-label="Prueba el deslizador de escala del 1 al 10"
-              />
             </div>
           </div>
         </section>
 
-        <!-- SCROLL 3: QUÉ INCLUYE + PLANES -->
-        <section class="landing-features-section" aria-labelledby="features-heading">
+        <!-- BENTO GRID: QUÉ VAS A LOGRAR (3 TARJETAS ASIMÉTRICAS EN DESKTOP) -->
+        <section class="landing-bento-section" aria-labelledby="bento-heading">
           <div class="landing-section-head">
             <p class="eyebrow">Diseñado para la vida real</p>
-            <h2 id="features-heading" class="section-title">Qué incluye Enero Claro</h2>
+            <h2 id="bento-heading" class="section-title">Qué vas a lograr</h2>
           </div>
 
-          <div class="features-list">
-            <div class="feature-item">
-              <div class="feature-icon" aria-hidden="true">
+          <div class="bento-grid">
+            <article class="card bento-card bento-card-lead">
+              <div class="bento-icon" aria-hidden="true">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
               </div>
-              <div>
-                <h3 class="feature-title">3 minutos al día con respaldo científico</h3>
-                <p class="feature-desc">Lectura breve, base clínica real (TBOS, ACT, Enfoque Sistémico) y una micro-acción concreta.</p>
-              </div>
-            </div>
+              <span class="bento-kicker">Base científica aplicable</span>
+              <h3 class="bento-title">Psicología real, sin teoría eterna</h3>
+              <p class="bento-desc">
+                Herramientas probadas de terapia breve y ciencia de hábitos, traducidas a ejercicios de 3 minutos que caben en tu mañana o antes de dormir.
+              </p>
+            </article>
 
-            <div class="feature-item">
-              <div class="feature-icon" aria-hidden="true">
+            <article class="card bento-card">
+              <div class="bento-icon" aria-hidden="true">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
               </div>
-              <div>
-                <h3 class="feature-title">Notificaciones recordatorias</h3>
-                <p class="feature-desc">Elige tu horario ideal (mañana, mediodía o noche) para sostener el ritmo sin saturarte.</p>
-              </div>
-            </div>
+              <h3 class="bento-title">Recordatorios que sí te ayudan</h3>
+              <p class="bento-desc">
+                Notificaciones en mañana, mediodía o noche para que no se quede olvidado como un PDF más.
+              </p>
+            </article>
 
-            <div class="feature-item">
-              <div class="feature-icon" aria-hidden="true">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <article class="card bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
               </div>
-              <div>
-                <h3 class="feature-title">Mapa visual de progreso</h3>
-                <p class="feature-desc">Camino día a día, gráfica comparativa Día 1 vs. cierre y tarjetas de logro descargables.</p>
-              </div>
-            </div>
+              <h3 class="bento-title">Estructura que resiste días malos</h3>
+              <p class="bento-desc">
+                Aprende a ajustar tus metas cuando estés cansado/a en lugar de tirar la toalla.
+              </p>
+            </article>
           </div>
         </section>
 
-        <!-- CIERRE: AMBOS PLANES -->
+        <!-- PLANES LADO A LADO (2 COLUMNAS EN DESKTOP: CLARA + OSCURA EDITORIAL) -->
         <section id="landing-plans" class="landing-plans-section" aria-labelledby="plans-heading">
           <div class="landing-section-head">
             <p class="eyebrow">Pago único · Acceso inmediato</p>
-            <h2 id="plans-heading" class="section-title">Elige tu ritmo para enero</h2>
+            <h2 id="plans-heading" class="section-title">Elige el ritmo que mejor va contigo</h2>
           </div>
 
-          <div class="purchase-plans">
-            <div class="plan-offer-card">
-              <div class="plan-offer-head">
+          <div class="plans-grid-2col">
+            <!-- Plan 14 días (Tarjeta clara) -->
+            <article class="card plan-card plan-card-light">
+              <div class="plan-card-top">
                 <div>
-                  <h3 class="plan-offer-name">Plan 14 días</h3>
-                  <p class="plan-offer-sub">Limpieza, enfoque y diseño sistémico</p>
+                  <span class="plan-kicker">Pago único</span>
+                  <h3 class="plan-card-name">Plan 14 días</h3>
+                  <p class="plan-card-sub">Arranque claro y sin saturación</p>
                 </div>
                 <div class="plan-price-col">
-                  <span class="plan-offer-price" id="landing-price-14">$99 MXN</span>
+                  <span class="plan-card-price" id="landing-price-14">$99 MXN</span>
                   <span class="launch-price-tag">Precio de lanzamiento</span>
                 </div>
               </div>
-              <p class="plan-offer-desc">
-                Ideal para superar las dos primeras semanas de enero con estructura flexible y resumen evolutivo.
-              </p>
-              <a id="landing-buy-14" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-full">
-                Elegir Plan 14 días ($99 MXN)
-              </a>
-            </div>
 
-            <div class="plan-offer-card is-featured">
-              <div class="plan-offer-badge">Más elegido · Consolidación</div>
-              <div class="plan-offer-head">
+              <ul class="plan-bullets">
+                <li>
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Supera las 2 semanas críticas de enero</span>
+                </li>
+                <li>
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Diseña rutinas realistas para tu entorno</span>
+                </li>
+                <li>
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Mapa visual + resumen de avance</span>
+                </li>
+              </ul>
+
+              <a id="landing-buy-14" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full btn-lg">
+                Comenzar 14 días · $99 MXN
+              </a>
+            </article>
+
+            <!-- Plan 21 días (Tarjeta oscura editorial #191816) -->
+            <article class="card plan-card plan-card-dark">
+              <div class="plan-dark-badge">Recomendado</div>
+              <div class="plan-card-top">
                 <div>
-                  <h3 class="plan-offer-name">Plan 21 días</h3>
-                  <p class="plan-offer-sub">Programa completo + prevención de recaídas</p>
+                  <span class="plan-kicker">Pago único</span>
+                  <h3 class="plan-card-name">Plan 21 días</h3>
+                  <p class="plan-card-sub">Hábito consolidado para todo el año</p>
                 </div>
                 <div class="plan-price-col">
-                  <span class="plan-offer-price" id="landing-price-21">$149 MXN</span>
-                  <span class="launch-price-tag">Precio de lanzamiento</span>
+                  <span class="plan-card-price" id="landing-price-21">$149 MXN</span>
+                  <span class="launch-price-tag launch-price-tag-dark">Precio de lanzamiento</span>
                 </div>
               </div>
-              <p class="plan-offer-desc">
-                Incluye los 21 días completos, defusión cognitiva, manejo del aburrimiento y mapa de mantenimiento para febrero.
-              </p>
-              <a id="landing-buy-21" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full">
-                Elegir Plan 21 días ($149 MXN)
+
+              <ul class="plan-bullets">
+                <li>
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Todo lo del plan de 14 días</span>
+                </li>
+                <li>
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Herramientas para días sin ganas o aburrimiento</span>
+                </li>
+                <li>
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Plan anti-recaídas para que febrero no te tumbe</span>
+                </li>
+              </ul>
+
+              <a id="landing-buy-21" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-terracotta btn-full btn-lg">
+                Comenzar 21 días · $149 MXN
               </a>
-            </div>
+            </article>
           </div>
 
           <p class="patient-note">
-            ¿Ya eres paciente activo en consulta?
+            ¿Ya llevas proceso terapéutico conmigo?
             <a id="landing-patient-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
-              Pide tu código preferencial directo por WhatsApp.
+              Escríbeme por WhatsApp para recibir tu acceso preferencial.
             </a>
           </p>
         </section>
@@ -290,92 +360,94 @@
          2. ONBOARDING OBLIGATORIO (3 PASOS RÁPIDOS)
          ==================================================================== -->
     <main id="view-onboarding" class="view view-onboarding hidden" aria-label="Configuración inicial">
-      <div class="onboarding-top">
-        <div class="onboarding-meta">
-          <span class="eyebrow" id="onboarding-plan-badge">Plan de 14 días activado</span>
-          <span class="step-counter" id="onboarding-step-counter">Paso 1 de 3</span>
+      <div class="onboarding-inner">
+        <div class="onboarding-top">
+          <div class="onboarding-meta">
+            <span class="eyebrow" id="onboarding-plan-badge">Plan de 14 días activado</span>
+            <span class="step-counter" id="onboarding-step-counter">Paso 1 de 3</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" id="onboarding-progress-bar">
+            <div class="progress-fill" id="onboarding-progress-fill" style="width: 33.33%"></div>
+          </div>
         </div>
-        <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" id="onboarding-progress-bar">
-          <div class="progress-fill" id="onboarding-progress-fill" style="width: 33.33%"></div>
-        </div>
+
+        <!-- PASO 1: INSTALAR COMO APP -->
+        <section id="onboarding-step-1" class="onboarding-step" aria-labelledby="ob-s1-title">
+          <div class="step-icon-badge" aria-hidden="true">
+            <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/><path d="M9 10l3 3 3-3"/><path d="M12 7v6"/></svg>
+          </div>
+
+          <h1 id="ob-s1-title" class="section-title">Instálala como App en tu celular</h1>
+          <p class="section-subtitle">
+            Así podrás abrir tu guía diaria con un toque, leer incluso sin conexión y recibir recordatorios.
+          </p>
+
+          <div id="onboarding-install-container" class="install-guide-slot"></div>
+
+          <div class="onboarding-actions">
+            <button type="button" id="btn-ob-step1-next" class="btn btn-primary btn-full btn-lg">
+              Ya la instalé / Continuar
+            </button>
+          </div>
+        </section>
+
+        <!-- PASO 2: NOTIFICACIONES PUSH (ONESIGNAL) -->
+        <section id="onboarding-step-2" class="onboarding-step hidden" aria-labelledby="ob-s2-title">
+          <div class="step-icon-badge" aria-hidden="true">
+            <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          </div>
+
+          <h1 id="ob-s2-title" class="section-title">Elige tu recordatorio diario</h1>
+          <p class="section-subtitle">
+            Un aviso breve y gratuito al día para ayudarte a mantener el ritmo sin depender de tu memoria.
+          </p>
+
+          <div id="onboarding-notif-container" class="notif-guide-slot"></div>
+
+          <div class="onboarding-actions">
+            <button type="button" id="btn-ob-step2-next" class="btn btn-secondary btn-full">
+              Continuar al último paso
+            </button>
+            <button type="button" id="btn-ob-step2-back" class="btn btn-ghost btn-full">
+              Volver al paso anterior
+            </button>
+          </div>
+        </section>
+
+        <!-- PASO 3: ACLARACIÓN ÉTICA -->
+        <section id="onboarding-step-3" class="onboarding-step hidden" aria-labelledby="ob-s3-title">
+          <div class="step-icon-badge" aria-hidden="true">
+            <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+
+          <h1 id="ob-s3-title" class="section-title">Una breve aclaración ética</h1>
+          <p class="section-subtitle">
+            Antes de iniciar tu Día 1, queremos cuidar tu proceso con total transparencia clínica.
+          </p>
+
+          <div class="card ethics-card">
+            <p>
+              <strong>Enero Claro: Estructura Flexible</strong> es una herramienta <strong>psicoeducativa basada en evidencia</strong> diseñada para acompañarte con ejercicios breves de organización y autocuidado.
+            </p>
+            <p>
+              Este programa <strong>no sustituye la psicoterapia individual</strong>, no equivale a un diagnóstico clínico ni está pensado para la atención de crisis o emergencias emocionales.
+            </p>
+            <p class="ethics-footnote">
+              Si en algún momento sientes malestar intenso o necesitas acompañamiento personalizado, acudir a consulta psicológica profesional es siempre la mejor decisión.
+            </p>
+          </div>
+
+          <div class="onboarding-actions">
+            <button type="button" id="btn-ob-start-day1" class="btn btn-primary btn-full btn-lg">
+              <span>Comenzar Día 1</span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            <button type="button" id="btn-ob-step3-back" class="btn btn-ghost btn-full">
+              Volver al paso anterior
+            </button>
+          </div>
+        </section>
       </div>
-
-      <!-- PASO 1: INSTALAR COMO APP -->
-      <section id="onboarding-step-1" class="onboarding-step" aria-labelledby="ob-s1-title">
-        <div class="step-icon-badge" aria-hidden="true">
-          <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/><path d="M9 10l3 3 3-3"/><path d="M12 7v6"/></svg>
-        </div>
-
-        <h1 id="ob-s1-title" class="section-title">Instálala como App en tu celular</h1>
-        <p class="section-subtitle">
-          Así podrás abrir tu guía diaria con un toque, leer incluso sin conexión y recibir recordatorios.
-        </p>
-
-        <div id="onboarding-install-container" class="install-guide-slot"></div>
-
-        <div class="onboarding-actions">
-          <button type="button" id="btn-ob-step1-next" class="btn btn-primary btn-full">
-            Ya la instalé / Continuar
-          </button>
-        </div>
-      </section>
-
-      <!-- PASO 2: NOTIFICACIONES PUSH (ONESIGNAL) -->
-      <section id="onboarding-step-2" class="onboarding-step hidden" aria-labelledby="ob-s2-title">
-        <div class="step-icon-badge" aria-hidden="true">
-          <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-        </div>
-
-        <h1 id="ob-s2-title" class="section-title">Elige tu recordatorio diario</h1>
-        <p class="section-subtitle">
-          Un aviso breve y gratuito al día para ayudarte a mantener el ritmo sin depender de tu memoria.
-        </p>
-
-        <div id="onboarding-notif-container" class="notif-guide-slot"></div>
-
-        <div class="onboarding-actions">
-          <button type="button" id="btn-ob-step2-next" class="btn btn-secondary btn-full">
-            Continuar al último paso
-          </button>
-          <button type="button" id="btn-ob-step2-back" class="btn btn-ghost btn-full">
-            Volver al paso anterior
-          </button>
-        </div>
-      </section>
-
-      <!-- PASO 3: ACLARACIÓN ÉTICA -->
-      <section id="onboarding-step-3" class="onboarding-step hidden" aria-labelledby="ob-s3-title">
-        <div class="step-icon-badge" aria-hidden="true">
-          <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
-        </div>
-
-        <h1 id="ob-s3-title" class="section-title">Una breve aclaración ética</h1>
-        <p class="section-subtitle">
-          Antes de iniciar tu Día 1, queremos cuidar tu proceso con total transparencia clínica.
-        </p>
-
-        <div class="card ethics-card">
-          <p>
-            <strong>Enero Claro: Estructura Flexible</strong> es una herramienta <strong>psicoeducativa basada en evidencia</strong> diseñada para acompañarte con ejercicios breves de organización y autocuidado.
-          </p>
-          <p>
-            Este programa <strong>no sustituye la psicoterapia individual</strong>, no equivale a un diagnóstico clínico ni está pensado para la atención de crisis o emergencias emocionales.
-          </p>
-          <p class="ethics-footnote">
-            Si en algún momento sientes malestar intenso o necesitas acompañamiento personalizado, acudir a consulta psicológica profesional es siempre la mejor decisión.
-          </p>
-        </div>
-
-        <div class="onboarding-actions">
-          <button type="button" id="btn-ob-start-day1" class="btn btn-primary btn-full">
-            <span>Comenzar Día 1</span>
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
-          <button type="button" id="btn-ob-step3-back" class="btn btn-ghost btn-full">
-            Volver al paso anterior
-          </button>
-        </div>
-      </section>
     </main>
 
     <!-- ====================================================================
@@ -383,42 +455,49 @@
          ==================================================================== -->
     <div id="app-shell" class="app-shell hidden">
       <header class="top-header">
-        <div class="header-row">
-          <button type="button" id="btn-brand-home" class="brand-lockup" aria-label="Ver mapa de días">
-            <img src="/icons/icon.svg" alt="" width="30" height="30" class="brand-mini-icon" />
-            <div class="brand-text">
-              <span class="brand-name">Enero Claro</span>
-              <span class="brand-tag" id="header-plan-label">Plan 14 días</span>
-            </div>
-          </button>
+        <div class="top-header-inner">
+          <div class="header-row">
+            <button type="button" id="btn-brand-home" class="brand-lockup" aria-label="Ver mapa de días">
+              <img src="/icons/icon.svg" alt="" width="30" height="30" class="brand-mini-icon" />
+              <div class="brand-text">
+                <span class="brand-name">Enero Claro</span>
+                <span class="brand-tag" id="header-plan-label">Plan 14 días</span>
+              </div>
+            </button>
 
-          <nav class="header-actions" aria-label="Accesos rápidos">
-            <button type="button" id="btn-open-guide" class="icon-btn" title="Instalar app y notificaciones" aria-label="Instalar app y notificaciones">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-            </button>
-            <button type="button" id="btn-toggle-map" class="icon-btn" title="Mapa de días" aria-label="Ver mapa de días">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>
-            </button>
-            <button type="button" id="btn-open-settings" class="icon-btn" title="Mi plan y ajustes" aria-label="Mi plan y ajustes">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="17" y2="17"/></svg>
-            </button>
-          </nav>
-        </div>
-
-        <!-- Barra de progreso superior -->
-        <div class="header-progress">
-          <div class="header-progress-meta">
-            <span id="progress-day-label" class="progress-day-label">Día 1 de 14</span>
-            <span id="progress-completed-label" class="progress-completed-label">0 de 14 completados</span>
+            <nav class="header-actions" aria-label="Accesos rápidos">
+              <!-- Botón Día caótico (SOS) -->
+              <button type="button" id="btn-open-sos" class="sos-header-btn" title="Día caótico (SOS)" aria-label="Abrir rescate de día caótico SOS">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                <span>SOS</span>
+              </button>
+              <button type="button" id="btn-open-guide" class="icon-btn" title="Instalar app y notificaciones" aria-label="Instalar app y notificaciones">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              </button>
+              <button type="button" id="btn-toggle-map" class="icon-btn" title="Mapa de días" aria-label="Ver mapa de días">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>
+              </button>
+              <button type="button" id="btn-open-settings" class="icon-btn" title="Mi plan y ajustes" aria-label="Mi plan y ajustes">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="17" y2="17"/></svg>
+              </button>
+            </nav>
           </div>
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="main-progress-bar">
-            <div class="progress-fill" id="main-progress-fill" style="width: 0%"></div>
+
+          <!-- Barra de progreso superior (Constancia sin culpa) -->
+          <div class="header-progress">
+            <div class="header-progress-meta">
+              <span id="progress-day-label" class="progress-day-label">Día 1 de 14</span>
+              <span id="progress-completed-label" class="progress-completed-label">Días logrados: 0 / 14</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="main-progress-bar">
+              <div class="progress-fill" id="main-progress-fill" style="width: 0%"></div>
+            </div>
           </div>
         </div>
       </header>
 
       <!-- VISTA A: EXPERIENCIA DIARIA -->
-      <main id="view-day" class="view view-day hidden" aria-live="polite">
+      <main id="view-day" class="view view-day app-content-col hidden" aria-live="polite">
         <!-- Banner discreto solo en modo demostración Día 1 -->
         <div id="demo-banner" class="demo-banner hidden" role="status">
           <span>Modo demostración gratuita · Día 1</span>
@@ -448,7 +527,7 @@
           <!-- 1. Encabezado del día -->
           <header class="day-header">
             <div class="day-meta-row">
-              <span id="day-phase" class="phase-label">Fase 1 · Descompresión sin culpa</span>
+              <span id="day-phase" class="phase-label">Fase 1: Limpieza y Enfoque</span>
               <span class="time-badge" id="day-time">
                 <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 <span id="day-time-text">3 min</span>
@@ -461,11 +540,28 @@
             </div>
           </header>
 
+          <!-- CHECK-IN DE ENERGÍA EN 1 TOQUE -->
+          <section id="energy-checkin-card" class="card energy-card" aria-labelledby="energy-heading">
+            <p id="energy-heading" class="energy-question">¿Cómo llega tu energía hoy?</p>
+            <div class="energy-pills" role="group" aria-label="Nivel de energía de hoy">
+              <button type="button" class="energy-pill" data-energy="baja" aria-pressed="false">
+                Batería baja
+              </button>
+              <button type="button" class="energy-pill" data-energy="estable" aria-pressed="false">
+                Estable
+              </button>
+              <button type="button" class="energy-pill" data-energy="impulso" aria-pressed="false">
+                Con impulso
+              </button>
+            </div>
+            <p id="energy-micro-response" class="energy-response hidden" role="status"></p>
+          </section>
+
           <!-- 2. Lectura breve y práctica -->
           <section class="card reading-card" aria-label="Lectura del día">
             <div id="day-reading" class="reading-body"></div>
 
-            <!-- 3. Acordeón Base Clínica -->
+            <!-- 3. Acordeón Base Clínica (fluido) -->
             <div class="accordion" id="clinical-accordion">
               <button
                 type="button"
@@ -555,11 +651,14 @@
             <p id="microaction-error" class="form-error hidden" role="alert"></p>
           </section>
 
-          <!-- 6. Botón Completar día -->
+          <!-- 6. Botón de cierre táctil ("Mantén para completar tu día") -->
           <div class="day-submit-area">
-            <button type="button" id="btn-complete-day" class="btn btn-primary btn-full btn-lg">
-              <span>Completar día</span>
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <button type="button" id="btn-complete-day" class="btn btn-primary btn-full btn-lg btn-hold-complete">
+              <span class="hold-fill-bar" id="hold-fill-bar" aria-hidden="true"></span>
+              <span class="hold-btn-content">
+                <span id="btn-complete-label">Mantén o toca para completar tu día</span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              </span>
             </button>
 
             <div id="day-completion-feedback" class="completion-feedback hidden" role="status">
@@ -605,13 +704,16 @@
         </article>
       </main>
 
-      <!-- VISTA B: MAPA DE LOS 21 DÍAS -->
-      <main id="view-map" class="view view-map hidden" aria-label="Mapa de tu recorrido">
+      <!-- VISTA B: MAPA DE LOS 21 DÍAS (TIMELINE VERTICAL) -->
+      <main id="view-map" class="view view-map app-content-col hidden" aria-label="Mapa de tu recorrido">
         <div class="map-header">
           <p class="eyebrow">Tu mapa de Enero Claro</p>
           <h1 class="section-title">Recorrido día a día</h1>
           <p class="section-subtitle" id="map-subtitle">
             Avanza a tu ritmo. Puedes volver a leer cualquier día completado cuando lo necesites.
+          </p>
+          <p class="guilt-free-note">
+            Pausar un día no borra tu avance; retomar hoy es el hábito.
           </p>
         </div>
 
@@ -631,7 +733,7 @@
       </main>
 
       <!-- VISTA C: PANTALLA FINAL — RESUMEN DE MI ENERO -->
-      <main id="view-summary" class="view view-summary hidden" aria-label="Resumen de mi Enero">
+      <main id="view-summary" class="view view-summary app-content-col hidden" aria-label="Resumen de mi Enero">
         <div class="summary-hero">
           <div class="step-icon-badge badge-sage" aria-hidden="true">
             <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
@@ -666,7 +768,6 @@
 
           <p id="summary-evolution-note" class="evolution-note"></p>
 
-          <!-- Gráfica SVG limpia de evolución -->
           <div class="chart-box">
             <div class="chart-caption-row">
               <span>Trayectoria diaria</span>
@@ -734,7 +835,7 @@
     </footer>
 
     <!-- ====================================================================
-         MODAL 1: GUÍA RÁPIDA DE INSTALACIÓN Y NOTIFICACIONES (MENÚ SUPERIOR)
+         MODAL 1: GUÍA RÁPIDA DE INSTALACIÓN Y NOTIFICACIONES
          ==================================================================== -->
     <div id="modal-guide" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-guide-title">
       <div class="modal-sheet">
@@ -882,50 +983,44 @@
           </p>
 
           <div class="purchase-plans">
-            <div class="plan-offer-card">
-              <div class="plan-offer-head">
+            <div class="plan-card plan-card-light plan-card-compact">
+              <div class="plan-card-top">
                 <div>
-                  <h3 class="plan-offer-name">Plan 14 días</h3>
-                  <p class="plan-offer-sub">Limpieza, enfoque y diseño sistémico</p>
+                  <h3 class="plan-card-name">Plan 14 días</h3>
+                  <p class="plan-card-sub">Arranque claro y sin saturación</p>
                 </div>
                 <div class="plan-price-col">
-                  <span class="plan-offer-price" id="price-plan-14">$99 MXN</span>
+                  <span class="plan-card-price" id="price-plan-14">$99 MXN</span>
                   <span class="launch-price-tag">Precio de lanzamiento</span>
                 </div>
               </div>
-              <p class="plan-offer-desc">
-                Ideal para superar las dos primeras semanas de enero con estructura flexible y resumen evolutivo.
-              </p>
-              <a id="link-buy-14" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-full">
-                Elegir Plan 14 días ($99 MXN)
+              <a id="link-buy-14" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full">
+                Comenzar 14 días · $99 MXN
               </a>
             </div>
 
-            <div class="plan-offer-card is-featured">
-              <div class="plan-offer-badge">Más completo · Consolidación</div>
-              <div class="plan-offer-head">
+            <div class="plan-card plan-card-dark plan-card-compact">
+              <div class="plan-dark-badge">Recomendado</div>
+              <div class="plan-card-top">
                 <div>
-                  <h3 class="plan-offer-name">Plan 21 días</h3>
-                  <p class="plan-offer-sub">Programa completo + prevención de recaídas</p>
+                  <h3 class="plan-card-name">Plan 21 días</h3>
+                  <p class="plan-card-sub">Hábito consolidado para todo el año</p>
                 </div>
                 <div class="plan-price-col">
-                  <span class="plan-offer-price" id="price-plan-21">$149 MXN</span>
-                  <span class="launch-price-tag">Precio de lanzamiento</span>
+                  <span class="plan-card-price" id="price-plan-21">$149 MXN</span>
+                  <span class="launch-price-tag launch-price-tag-dark">Precio de lanzamiento</span>
                 </div>
               </div>
-              <p class="plan-offer-desc">
-                Incluye los 21 días completos, defusión cognitiva, manejo del aburrimiento y mapa de mantenimiento para febrero.
-              </p>
-              <a id="link-buy-21" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full">
-                Elegir Plan 21 días ($149 MXN)
+              <a id="link-buy-21" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-terracotta btn-full">
+                Comenzar 21 días · $149 MXN
               </a>
             </div>
           </div>
 
           <p class="patient-note">
-            ¿Ya eres paciente activo en consulta?
+            ¿Ya llevas proceso terapéutico conmigo?
             <a id="link-patient-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
-              Pide tu código preferencial directo por WhatsApp.
+              Escríbeme por WhatsApp para recibir tu acceso preferencial.
             </a>
           </p>
 
@@ -980,7 +1075,7 @@
     </div>
 
     <!-- ====================================================================
-         MODAL 5: INGRESAR CÓDIGO DE ACCESO (BOTTOM SHEET "YA TENGO CÓDIGO")
+         MODAL 5: INGRESAR CÓDIGO DE ACCESO ("YA TENGO CÓDIGO")
          ==================================================================== -->
     <div id="modal-code" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-code-title">
       <div class="modal-sheet">
@@ -1019,6 +1114,49 @@
 
           <button type="button" id="btn-code-see-plans" class="btn btn-ghost btn-full">
             ¿Aún no tienes tu código? Ver planes ($99 / $149)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         MODAL 6: DÍA CAÓTICO (SOS) — RESCATE EN 30 SEGUNDOS
+         ==================================================================== -->
+    <div id="modal-sos" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-sos-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle-bar" aria-hidden="true"><span class="sheet-handle"></span></div>
+        <div class="modal-header">
+          <h2 id="modal-sos-title" class="modal-title">Día caótico · Rescate 30s</h2>
+          <button type="button" class="icon-btn modal-close" data-close-modal="modal-sos" aria-label="Cerrar">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div class="modal-body sos-modal-body">
+          <p class="card-caption">
+            Respira conmigo 3 veces lento antes de decidir nada. 4 segundos inhalando, 4 segundos exhalando.
+          </p>
+
+          <!-- Guía visual de 3 respiraciones (4s inhala / 4s exhala) -->
+          <div class="sos-breath-stage">
+            <div class="sos-breath-ring" id="sos-breath-ring" aria-hidden="true">
+              <div class="sos-breath-core">
+                <span id="sos-breath-phase" class="sos-breath-phase">Inhala</span>
+                <span id="sos-breath-count" class="sos-breath-count">Respiración 1 de 3</span>
+              </div>
+            </div>
+            <button type="button" id="btn-sos-restart" class="btn btn-ghost btn-sm">
+              Reiniciar 3 respiraciones
+            </button>
+          </div>
+
+          <!-- Plan B guardado (Día 10) o recordatorio mínimo viable de 2 min -->
+          <div class="sos-planb-box">
+            <span class="clinical-label" id="sos-planb-label">Tu Plan B (Mínimo Viable)</span>
+            <p id="sos-planb-text" class="sos-planb-text"></p>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" data-close-modal="modal-sos">
+            Listo, vuelvo a mi día con calma
           </button>
         </div>
       </div>

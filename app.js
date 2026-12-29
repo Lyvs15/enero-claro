@@ -21,6 +21,12 @@
   const DAYS = Array.isArray(window.PROGRAM_DAYS) ? window.PROGRAM_DAYS : [];
   const MILESTONE_DAYS = [7, 14, 21];
 
+  const ENERGY_RESPONSES = {
+    baja: "Hoy ve directo a tu versión mínima de 2 minutos. Cumplir en días pesados vale doble.",
+    estable: "Buen punto de partida. Elige una micro-acción concreta y sostenla con calma, sin prisa.",
+    impulso: "Aprovecha tu energía sin saturarte: haz tu paso de hoy y deja listo el entorno para mañana."
+  };
+
   const SCHEDULE_OPTIONS = [
     {
       id: "manana_08",
@@ -49,8 +55,8 @@
     freeMode: false, // false = ritmo diario (1 día calendario), true = todos los días del plan
     notificationSchedule: "manana_08",
     notificationsEnabled: false,
-    entries: {}, // { "1": { scale: 6, microAction: "...", completed: true, completedAt: "...", completedDate: "YYYY-MM-DD" } }
-    drafts: {} // { "1": { scale: 6, microAction: "..." } }
+    entries: {}, // { "1": { scale: 6, microAction: "...", energy: "estable", completed: true, completedAt: "...", completedDate: "YYYY-MM-DD" } }
+    drafts: {} // { "1": { scale: 6, microAction: "...", energy: "estable" } }
   };
 
   let state = loadState();
@@ -58,12 +64,13 @@
   // Estado efímero de demostración (NO se guarda código en localStorage)
   let demoMode = false;
   let demoEntry = null;
-  let demoDraft = { scale: 5, microAction: "" };
+  let demoDraft = { scale: 5, microAction: "", energy: null };
 
   let deferredInstallPrompt = null;
   let oneSignalReady = false;
   let oneSignalInstance = null;
   let toastTimer = null;
+  let sosTimers = [];
 
   // ==========================================================================
   // UTILIDADES
@@ -865,11 +872,11 @@
     if (lp21) lp21.textContent = price21;
     if (lb14) {
       lb14.href = CONFIG.ENLACE_COMPRA_14_DIAS || "#";
-      lb14.textContent = `Elegir Plan 14 días (${price14})`;
+      lb14.textContent = `Comenzar 14 días · ${price14}`;
     }
     if (lb21) {
       lb21.href = CONFIG.ENLACE_COMPRA_21_DIAS || CONFIG.ENLACE_UPGRADE_21_DIAS || "#";
-      lb21.textContent = `Elegir Plan 21 días (${price21})`;
+      lb21.textContent = `Comenzar 21 días · ${price21}`;
     }
     if (lwa) {
       lwa.href = CONFIG.ENLACE_CONSULTA_WHATSAPP || "#";
@@ -912,8 +919,8 @@
       document.getElementById("header-plan-label").textContent = "Prueba gratis";
       document.getElementById("progress-day-label").textContent = "Día 1 · Demostración";
       document.getElementById("progress-completed-label").textContent = demoEntry?.completed
-        ? "Día 1 completado"
-        : "Sin código activo";
+        ? "Días logrados: 1 / 1"
+        : "Días logrados: 0 / 1";
       const pct = demoEntry?.completed ? 100 : 0;
       document.getElementById("main-progress-bar").setAttribute("aria-valuenow", String(pct));
       document.getElementById("main-progress-fill").style.width = `${pct}%`;
@@ -929,9 +936,26 @@
       state.activeView === "summary"
         ? `Plan de ${maxDay} días completado`
         : `Día ${Math.min(state.currentDay, maxDay)} de ${maxDay}`;
-    document.getElementById("progress-completed-label").textContent = `${completed} de ${maxDay} completados`;
+    document.getElementById("progress-completed-label").textContent = `Días logrados: ${completed} / ${maxDay}`;
     document.getElementById("main-progress-bar").setAttribute("aria-valuenow", String(pct));
     document.getElementById("main-progress-fill").style.width = `${pct}%`;
+  }
+
+  function renderEnergyCheckin(selectedEnergy) {
+    document.querySelectorAll(".energy-pill").forEach((pill) => {
+      const active = pill.dataset.energy === selectedEnergy;
+      pill.classList.toggle("is-selected", active);
+      pill.setAttribute("aria-pressed", String(active));
+    });
+
+    const respEl = document.getElementById("energy-micro-response");
+    if (!respEl) return;
+    if (selectedEnergy && ENERGY_RESPONSES[selectedEnergy]) {
+      respEl.textContent = ENERGY_RESPONSES[selectedEnergy];
+      respEl.classList.remove("hidden");
+    } else {
+      respEl.classList.add("hidden");
+    }
   }
 
   // ==========================================================================
@@ -952,6 +976,9 @@
     const key = String(safeDay);
     const savedEntry = demoMode ? demoEntry : state.entries[key];
     const draft = demoMode ? demoDraft : state.drafts[key];
+
+    // Check-in de energía del día
+    renderEnergyCheckin(savedEntry?.energy ?? draft?.energy ?? null);
 
     // Banner de demo
     document.getElementById("demo-banner").classList.toggle("hidden", !demoMode);
@@ -1026,13 +1053,16 @@
       ? "Modo demo temporal (no guarda código)"
       : "Se guarda automáticamente en este dispositivo";
 
-    // 6. Botón completar + feedback + puente clínico + tarjeta de logro (Días 7, 14 y 21)
+    // 6. Botón de cierre táctil + feedback + puente clínico + tarjeta de logro
+    const completeLabelEl = document.getElementById("btn-complete-label");
     const completeBtn = document.getElementById("btn-complete-day");
+    completeBtn.classList.remove("is-holding", "is-completing");
+
     const feedbackBox = document.getElementById("day-completion-feedback");
     const feedbackNextBtn = document.getElementById("btn-feedback-next");
 
     if (savedEntry?.completed) {
-      completeBtn.querySelector("span").textContent = `Guardar cambios del Día ${safeDay}`;
+      if (completeLabelEl) completeLabelEl.textContent = `Guardar cambios del Día ${safeDay}`;
       feedbackBox.classList.remove("hidden");
 
       if (demoMode) {
@@ -1059,7 +1089,7 @@
         }
       }
     } else {
-      completeBtn.querySelector("span").textContent = `Completar Día ${safeDay}`;
+      if (completeLabelEl) completeLabelEl.textContent = `Mantén para completar el Día ${safeDay}`;
       feedbackBox.classList.add("hidden");
     }
 
@@ -1107,33 +1137,39 @@
       errorEl.textContent = "Escribe tu micro-acción del día antes de completar (puede ser una frase muy breve).";
       errorEl.classList.remove("hidden");
       microInput.focus();
-      return;
+      return false;
     }
 
     errorEl.classList.add("hidden");
+    navigator.vibrate?.(20);
 
     if (demoMode) {
       demoEntry = {
         scale: scaleVal,
         microAction: text,
+        energy: demoDraft.energy || null,
         completed: true,
         completedAt: new Date().toISOString(),
         completedDate: getTodayLocalDate()
       };
       showToast("Día 1 de demostración completado");
       renderDayView(1);
-      return;
+      return true;
     }
 
-    const existing = state.entries[String(safeDay)];
-    state.entries[String(safeDay)] = {
+    const key = String(safeDay);
+    const existing = state.entries[key];
+    const draftEnergy = state.drafts[key]?.energy ?? existing?.energy ?? null;
+
+    state.entries[key] = {
       scale: scaleVal,
       microAction: text,
+      energy: draftEnergy,
       completed: true,
       completedAt: existing?.completedAt || new Date().toISOString(),
       completedDate: existing?.completedDate || getTodayLocalDate()
     };
-    delete state.drafts[String(safeDay)];
+    delete state.drafts[key];
     saveState();
 
     if (safeDay === maxDay) {
@@ -1141,16 +1177,17 @@
       state.activeView = "summary";
       saveState();
       renderApp();
-      return;
+      return true;
     }
 
     const nextAccess = getDayAccessStatus(safeDay + 1);
     showToast(
       nextAccess.status === "tomorrow"
-        ? `Día ${safeDay} completado · Día ${safeDay + 1} disponible mañana`
-        : `Día ${safeDay} completado`
+        ? `Día ${safeDay} logrado · Día ${safeDay + 1} disponible mañana`
+        : `Día ${safeDay} logrado`
     );
     renderDayView(safeDay);
+    return true;
   }
 
   // ==========================================================================
@@ -1580,8 +1617,8 @@
     const link21 = document.getElementById("link-buy-21");
     link14.href = CONFIG.ENLACE_COMPRA_14_DIAS || "#";
     link21.href = CONFIG.ENLACE_COMPRA_21_DIAS || CONFIG.ENLACE_UPGRADE_21_DIAS || "#";
-    link14.textContent = `Elegir Plan 14 días (${price14})`;
-    link21.textContent = `Elegir Plan 21 días (${price21})`;
+    link14.textContent = `Comenzar 14 días · ${price14}`;
+    link21.textContent = `Comenzar 21 días · ${price21}`;
 
     const patientWa = document.getElementById("link-patient-whatsapp");
     if (patientWa) {
@@ -1589,6 +1626,61 @@
     }
 
     openModal("modal-purchase");
+  }
+
+  function clearSosTimers() {
+    sosTimers.forEach((id) => clearTimeout(id));
+    sosTimers = [];
+  }
+
+  function startSosBreathing() {
+    clearSosTimers();
+    const ring = document.getElementById("sos-breath-ring");
+    const phaseEl = document.getElementById("sos-breath-phase");
+    const countEl = document.getElementById("sos-breath-count");
+    if (!ring || !phaseEl || !countEl) return;
+
+    ring.classList.remove("is-breathing");
+    void ring.offsetWidth; // Reiniciar animación CSS suavemente
+    ring.classList.add("is-breathing");
+
+    const schedule = [
+      { ms: 0, phase: "Inhala", count: "1 de 3 · 4s" },
+      { ms: 4000, phase: "Exhala", count: "1 de 3 · 4s" },
+      { ms: 8000, phase: "Inhala", count: "2 de 3 · 4s" },
+      { ms: 12000, phase: "Exhala", count: "2 de 3 · 4s" },
+      { ms: 16000, phase: "Inhala", count: "3 de 3 · 4s" },
+      { ms: 20000, phase: "Exhala", count: "3 de 3 · 4s" },
+      { ms: 24000, phase: "Listo", count: "3 de 3" }
+    ];
+
+    schedule.forEach((step) => {
+      const id = setTimeout(() => {
+        phaseEl.textContent = step.phase;
+        countEl.textContent = step.count;
+      }, step.ms);
+      sosTimers.push(id);
+    });
+  }
+
+  function openSosModal() {
+    const labelEl = document.getElementById("sos-planb-label");
+    const textEl = document.getElementById("sos-planb-text");
+    const day10PlanB = !demoMode ? state.entries["10"]?.microAction?.trim() : "";
+
+    if (day10PlanB) {
+      if (labelEl) labelEl.textContent = "Tu Plan B (guardado en tu Día 10)";
+      if (textEl) textEl.textContent = day10PlanB;
+    } else {
+      if (labelEl) labelEl.textContent = "Tu Mínimo Viable (2 minutos)";
+      if (textEl) {
+        textEl.textContent =
+          "Hoy no necesitas hacerlo perfecto ni completo. Elige la versión de 2 minutos de tu hábito (ej. leer 1 página, tomar un vaso de agua o respirar 2 minutos sin pantalla) y date el día por bien ganado.";
+      }
+    }
+
+    openModal("modal-sos");
+    startSosBreathing();
   }
 
   function openPaymentConfirmedModal(planDays, unlockedCode) {
@@ -1728,6 +1820,10 @@
   function closeModal(modalId) {
     const modal = document.getElementById(modalId);
     if (!modal) return;
+    if (modalId === "modal-sos") {
+      clearSosTimers();
+      document.getElementById("sos-breath-ring")?.classList.remove("is-breathing");
+    }
     const sheet = modal.querySelector(".modal-sheet");
     if (sheet) {
       sheet.classList.remove("is-dragging", "is-settling");
@@ -1928,8 +2024,30 @@
       renderApp();
     });
 
+    document.getElementById("btn-open-sos")?.addEventListener("click", openSosModal);
+    document.getElementById("btn-sos-restart")?.addEventListener("click", startSosBreathing);
     document.getElementById("btn-open-guide").addEventListener("click", () => openModal("modal-guide"));
     document.getElementById("btn-open-settings").addEventListener("click", () => openModal("modal-settings"));
+
+    // Check-in de energía en 1 toque
+    document.querySelectorAll(".energy-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const energy = pill.dataset.energy;
+        renderEnergyCheckin(energy);
+        if (demoMode) {
+          demoDraft.energy = energy;
+          if (demoEntry) demoEntry.energy = energy;
+          return;
+        }
+        const key = String(state.currentDay);
+        if (state.entries[key]) {
+          state.entries[key].energy = energy;
+        } else {
+          state.drafts[key] = { ...(state.drafts[key] || {}), energy };
+        }
+        saveState();
+      });
+    });
 
     // 4. Navegación dentro del Día
     document.getElementById("btn-prev-day").addEventListener("click", () => {
@@ -2008,8 +2126,66 @@
       saveState();
     });
 
-    // Botón Completar Día
-    document.getElementById("btn-complete-day").addEventListener("click", handleCompleteCurrentDay);
+    // Botón de cierre táctil ("Mantén para completar tu día" — funciona con hold 0.6s o clic simple)
+    const completeBtn = document.getElementById("btn-complete-day");
+    let holdTimer = null;
+    let completedByHold = false;
+    let isAnimatingClick = false;
+
+    const resetHoldVisual = () => {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+      completeBtn.classList.remove("is-holding", "is-completing");
+    };
+
+    completeBtn.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || isAnimatingClick) return;
+      const microText = document.getElementById("microaction-input")?.value?.trim();
+      if (!microText) return; // Dejar que el click muestre el mensaje de validación al instante
+
+      completedByHold = false;
+      completeBtn.classList.remove("is-completing");
+      completeBtn.classList.add("is-holding");
+
+      holdTimer = setTimeout(() => {
+        completedByHold = true;
+        completeBtn.classList.remove("is-holding");
+        handleCompleteCurrentDay();
+      }, 600);
+    });
+
+    completeBtn.addEventListener("pointercancel", resetHoldVisual);
+    completeBtn.addEventListener("pointerleave", () => {
+      if (holdTimer) resetHoldVisual();
+    });
+
+    completeBtn.addEventListener("click", () => {
+      if (completedByHold) {
+        completedByHold = false;
+        return;
+      }
+      if (isAnimatingClick) return;
+
+      clearTimeout(holdTimer);
+      holdTimer = null;
+
+      const microText = document.getElementById("microaction-input")?.value?.trim();
+      if (!microText) {
+        resetHoldVisual();
+        handleCompleteCurrentDay();
+        return;
+      }
+
+      // Clic simple (desktop o toque rápido): llena la barra suavemente y completa sin fricción
+      isAnimatingClick = true;
+      completeBtn.classList.remove("is-holding");
+      completeBtn.classList.add("is-completing");
+      setTimeout(() => {
+        completeBtn.classList.remove("is-completing");
+        isAnimatingClick = false;
+        handleCompleteCurrentDay();
+      }, 420);
+    });
 
     // Botón siguiente en el feedback tras completar día
     document.getElementById("btn-feedback-next").addEventListener("click", () => {
@@ -2083,6 +2259,7 @@
         closeModal("modal-purchase");
         closeModal("modal-payment-confirmed");
         closeModal("modal-code");
+        closeModal("modal-sos");
       }
     });
 
