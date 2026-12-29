@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#F8F7F4"/>
+  <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="#E8E3DA" stroke-width="4"/>
+  <!-- Soft warm sun/horizon circle -->
+  <circle cx="256" cy="236" r="108" fill="#D88C6A" opacity="0.16"/>
+  <!-- Minimalist organic arch representing flexible structure -->
+  <path d="M156 336 V238 C156 182.77 200.77 138 256 138 C311.23 138 356 182.77 356 238 V336" fill="none" stroke="#D88C6A" stroke-width="24" stroke-linecap="round"/>
+  <!-- Gentle ascending stepping stones / daily rhythm -->
+  <path d="M196 336 H316" stroke="#1E1E1E" stroke-width="14" stroke-linecap="round" opacity="0.82"/>
+  <circle cx="256" cy="242" r="24" fill="#D88C6A"/>
+  <path d="M214 294 Q256 270 298 294" fill="none" stroke="#1E1E1E" stroke-width="12" stroke-linecap="round" opacity="0.45"/>
+</svg>

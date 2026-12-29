@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#F8F7F4"/>
+  <!-- Safe-zone centered emblem (inside 80% circle) -->
+  <circle cx="256" cy="242" r="92" fill="#D88C6A" opacity="0.16"/>
+  <path d="M174 326 V244 C174 198.71 210.71 162 256 162 C301.29 162 338 198.71 338 244 V326" fill="none" stroke="#D88C6A" stroke-width="22" stroke-linecap="round"/>
+  <path d="M206 326 H306" stroke="#1E1E1E" stroke-width="13" stroke-linecap="round" opacity="0.82"/>
+  <circle cx="256" cy="246" r="20" fill="#D88C6A"/>
+  <path d="M220 290 Q256 270 292 290" fill="none" stroke="#1E1E1E" stroke-width="11" stroke-linecap="round" opacity="0.45"/>
+</svg>

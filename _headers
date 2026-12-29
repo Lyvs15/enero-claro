@@ -1,0 +1,14 @@
+# Cabeceras recomendadas para Cloudflare Pages
+# Asegura que los Service Workers y el manifiesto siempre se actualicen sin caché obsoleto
+
+/service-worker.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  Content-Type: application/javascript; charset=utf-8
+
+/OneSignalSDKWorker.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  Content-Type: application/javascript; charset=utf-8
+
+/manifest.json
+  Cache-Control: no-cache
+  Content-Type: application/manifest+json; charset=utf-8
