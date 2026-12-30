@@ -114,11 +114,29 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
-  // 3. Emitir código único en D1 vinculado a este payment_id
+  // 3. Emitir código único en D1 vinculado a este payment_id (guardando correo/nombre del comprador)
+  const payerEmail = String(mpPayment?.payer?.email || "").trim();
+  const payerFirst = String(mpPayment?.payer?.first_name || "").trim();
+  const payerLast = String(mpPayment?.payer?.last_name || "").trim();
+  const payerName = [payerFirst, payerLast].filter(Boolean).join(" ").trim();
+
+  let payerLabel = "";
+  if (payerName && payerEmail) {
+    payerLabel = `${payerName} (${payerEmail})`;
+  } else if (payerEmail) {
+    payerLabel = payerEmail;
+  } else if (payerName) {
+    payerLabel = payerName;
+  }
+
+  const mpNote = payerLabel
+    ? `MP · ${payerLabel} · #${paymentId}`
+    : `MP · #${paymentId} ($${mpPayment.transaction_amount} MXN)`;
+
   try {
     const created = await insertUniqueCode(db, {
       planDays: verifiedPlanDays,
-      note: `Mercado Pago #${paymentId} ($${mpPayment.transaction_amount} MXN)`,
+      note: mpNote,
       mpPaymentId: paymentId
     });
     return jsonResponse({

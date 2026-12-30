@@ -985,10 +985,18 @@
     const shellEl = document.getElementById("app-shell");
 
     // Firma en footer
-    const footerEl = document.getElementById("app-footer");
-    if (footerEl && CONFIG.FIRMA_FOOTER) {
-      footerEl.textContent = CONFIG.FIRMA_FOOTER;
+    const footerBrandEl = document.getElementById("footer-brand-line");
+    if (footerBrandEl && CONFIG.FIRMA_FOOTER) {
+      footerBrandEl.textContent = CONFIG.FIRMA_FOOTER;
     }
+
+    const supportWaUrl = buildWhatsAppTopicUrl(
+      "Hola, perdí mi código o PIN de Enero Claro y adjunto mi comprobante de pago."
+    );
+    const footerSupportWa = document.getElementById("footer-support-whatsapp");
+    if (footerSupportWa) footerSupportWa.href = supportWaUrl;
+    const codeSupportWa = document.getElementById("code-support-whatsapp");
+    if (codeSupportWa) codeSupportWa.href = supportWaUrl;
 
     welcomeEl.classList.add("hidden");
     onboardingEl.classList.add("hidden");
@@ -2296,6 +2304,11 @@
   // MANEJADORES DE EVENTOS
   // ==========================================================================
   function bindEvents() {
+    // Re-sincronizar progreso con D1 automáticamente al recuperar conexión
+    window.addEventListener("online", () => {
+      scheduleCloudSync();
+    });
+
     // 1. Mini-landing, audio de cascada, Checkout Pro y bottom sheet "Ya tengo código"
     document.querySelectorAll("[data-waterfall-toggle]").forEach((btn) => {
       btn.addEventListener("click", toggleWaterfallAudio);

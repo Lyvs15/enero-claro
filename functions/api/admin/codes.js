@@ -1,6 +1,7 @@
 import {
   insertUniqueCode,
   jsonResponse,
+  normalizeCode,
   parseDeviceTokens,
   parseProgress,
   readJsonBody,
@@ -89,4 +90,41 @@ export async function onRequestPost({ request, env }) {
 
   const created = await insertUniqueCode(db, { planDays, note });
   return jsonResponse({ ok: true, item: created }, 201);
+}
+
+/**
+ * PATCH /api/admin/codes
+ * Resetea el PIN y los dispositivos vinculados de un código (vuelve a 'unused')
+ * SIN borrar progress_json, para que el usuario cree un PIN nuevo conservando todo su avance.
+ */
+export async function onRequestPatch({ request, env }) {
+  const authErr = verifyAdmin(request, env);
+  if (authErr) return authErr;
+
+  const { db, error } = requireDb(env);
+  if (error) return error;
+
+  const body = await readJsonBody(request);
+  const code = normalizeCode(body?.code);
+  const action = String(body?.action || "").trim();
+
+  if (!code || action !== "reset_pin") {
+    return jsonResponse({ ok: false, error: "Acción o código no válidos." }, 400);
+  }
+
+  const now = new Date().toISOString();
+  const upd = await db
+    .prepare(
+      `UPDATE access_codes
+       SET status = 'unused', pin_hash = NULL, device_tokens = '[]', updated_at = ?
+       WHERE code = ?`
+    )
+    .bind(now, code)
+    .run();
+
+  if (!upd?.meta?.changes) {
+    return jsonResponse({ ok: false, error: "Código no encontrado." }, 404);
+  }
+
+  return jsonResponse({ ok: true, code, status: "unused", updatedAt: now });
 }

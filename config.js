@@ -30,28 +30,15 @@ window.APP_CONFIG = {
   ENLACE_COMPRA_21_DIAS: "#landing-plans",
 
   /**
-   * 3. LINK PARA DESBLOQUEAR SEMANA DE CONSOLIDACIÓN (Días 15–21)
-   */
-  ENLACE_UPGRADE_21_DIAS: "#landing-plans",
-
-  /**
-   * 4. LINK DE WHATSAPP (Consulta psicológica y pacientes activos)
+   * 3. LINK DE WHATSAPP (Consulta psicológica, soporte y pacientes activos)
    *    -----------------------------------------------------------------------
-   *    Reemplaza 8125984013 por tu número a 10 dígitos en México.
+   *    Número de WhatsApp a 10 dígitos en México (52 + 10 dígitos).
    */
   ENLACE_CONSULTA_WHATSAPP:
     "https://wa.me/528125984013?text=Hola%2C%20vengo%20de%20Enero%20Claro%20y%20me%20gustar%C3%ADa%20informaci%C3%B3n.",
 
   /**
-   * 5. CÓDIGOS DE ACCESO POR PLAN (no distingue mayúsculas/minúsculas)
-   */
-  CODIGOS: {
-    PLAN_14: "ENERO14",
-    PLAN_21: "ENERO21"
-  },
-
-  /**
-   * 6. PRECIOS MOSTRADOS EN EL MODAL DE COMPRA
+   * 4. PRECIOS MOSTRADOS EN EL MODAL DE COMPRA
    */
   PRECIOS: {
     PLAN_14: "$99 MXN",

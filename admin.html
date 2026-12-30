@@ -266,6 +266,17 @@
           <button type="button" id="btn-refresh-codes" class="btn btn-secondary btn-sm">Actualizar</button>
         </div>
 
+        <div style="margin-bottom:14px;">
+          <label for="admin-search-input" class="sr-only">Buscar por código, correo, nota o pago</label>
+          <input
+            id="admin-search-input"
+            type="search"
+            class="text-input"
+            placeholder="Buscar por código (EC-...), correo, nombre o #pago..."
+            autocomplete="off"
+          />
+        </div>
+
         <div id="codes-list" class="codes-list">
           <p class="card-caption">Cargando códigos...</p>
         </div>
@@ -284,6 +295,8 @@
       let adminKey = sessionStorage.getItem(SESSION_KEY) || "";
       let selectedPlan = 21;
       let lastGenerated = null;
+      let allCodes = [];
+      let searchQuery = "";
       let toastTimer = null;
 
       function showToast(msg) {
@@ -332,25 +345,71 @@
         return data.codes || [];
       }
 
+      async function resetPinForCode(code) {
+        const ok = window.confirm(
+          `¿Resetear PIN y dispositivos de ${code}?\n\nEl usuario podrá crear un PIN nuevo y conservará todo su progreso guardado.`
+        );
+        if (!ok) return;
+
+        try {
+          const res = await fetch("/api/admin/codes", {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              "x-admin-key": adminKey
+            },
+            body: JSON.stringify({ code, action: "reset_pin" })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || "No se pudo resetear el PIN.");
+          }
+          showToast(`PIN reseteado en ${code} (progreso conservado)`);
+          const codes = await fetchCodes();
+          renderCodes(codes);
+        } catch (err) {
+          showToast(err.message || "Error al resetear el PIN.");
+        }
+      }
+
       function renderCodes(codes) {
-        const total = codes.length;
-        const active = codes.filter((c) => c.status === "active").length;
+        if (Array.isArray(codes)) {
+          allCodes = codes;
+        }
+
+        const total = allCodes.length;
+        const active = allCodes.filter((c) => c.status === "active").length;
         document.getElementById("stat-total").textContent = String(total);
         document.getElementById("stat-active").textContent = String(active);
         document.getElementById("stat-unused").textContent = String(total - active);
 
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = q
+          ? allCodes.filter((c) => {
+              const hay = `${c.code || ""} ${c.note || ""} ${c.mpPaymentId || ""}`.toLowerCase();
+              return hay.includes(q);
+            })
+          : allCodes;
+
         const listEl = document.getElementById("codes-list");
-        if (!codes.length) {
+        if (!allCodes.length) {
           listEl.innerHTML = '<p class="card-caption">Aún no has generado códigos únicos. Crea el primero arriba.</p>';
           return;
         }
+        if (!filtered.length) {
+          listEl.innerHTML = '<p class="card-caption">No se encontraron códigos que coincidan con tu búsqueda.</p>';
+          return;
+        }
 
-        listEl.innerHTML = codes
+        listEl.innerHTML = filtered
           .map((c) => {
             const isActive = c.status === "active";
             const statusLabel = isActive ? "Activo" : "Disponible";
             const badgeClass = isActive ? "badge-active" : "badge-unused";
             const noteText = c.note ? `Nota: ${escapeHtml(c.note)}` : "Sin nota";
+            const resetBtn = isActive
+              ? `<button type="button" class="btn btn-ghost btn-sm" data-reset-pin="${escapeHtml(c.code)}">Resetear PIN</button>`
+              : "";
             return `
               <div class="code-row-card">
                 <div class="code-row-top">
@@ -365,6 +424,7 @@
                 <div class="code-row-actions">
                   <button type="button" class="btn btn-secondary btn-sm" data-copy-code="${escapeHtml(c.code)}">Copiar código</button>
                   <button type="button" class="btn btn-ghost btn-sm" data-copy-wa="${escapeHtml(c.code)}" data-plan="${c.planDays}">Mensaje WhatsApp</button>
+                  ${resetBtn}
                 </div>
               </div>
             `;
@@ -381,7 +441,16 @@
             copyText(msg, "Mensaje de WhatsApp copiado");
           });
         });
+
+        listEl.querySelectorAll("[data-reset-pin]").forEach((btn) => {
+          btn.addEventListener("click", () => resetPinForCode(btn.dataset.resetPin));
+        });
       }
+
+      document.getElementById("admin-search-input")?.addEventListener("input", (e) => {
+        searchQuery = e.target.value || "";
+        renderCodes();
+      });
 
       async function enterDashboard() {
         const errEl = document.getElementById("admin-login-error");
