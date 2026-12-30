@@ -3106,3 +3106,201 @@ body {
     stroke-dasharray: none !important;
   }
 }
+
+/* ==========================================================================
+   CHECK-IN DÍA ANTERIOR (DÍA 2+), PLAN B (30 SEG) Y NOTAS DE CONSULTORIO
+   ========================================================================== */
+.prev-checkin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prev-checkin-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prev-checkin-pill {
+  flex: 1 1 auto;
+  min-width: 112px;
+  padding: 10px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-card);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.prev-checkin-pill:hover {
+  border-color: var(--accent-border);
+  background: #FFFBF8;
+}
+
+.prev-checkin-pill:active {
+  transform: scale(0.98);
+}
+
+.prev-checkin-pill.is-selected {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: #FAF9F6;
+}
+
+.prev-checkin-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prev-checkin-compact-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.prev-checkin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--sage-soft);
+  color: var(--sage);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.text-link-btn {
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.text-link-btn:hover {
+  color: var(--ink-primary);
+}
+
+/* Toggle Plan B (30 seg) */
+.plan-b-wrap {
+  margin-bottom: 12px;
+}
+
+.plan-b-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--accent-border);
+  background: rgba(196, 106, 71, 0.06);
+  color: var(--accent-dark);
+  font-family: var(--font-sans);
+  font-size: 0.83rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.plan-b-toggle:hover {
+  background: rgba(196, 106, 71, 0.11);
+}
+
+.plan-b-toggle[aria-expanded="true"] .accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.plan-b-box {
+  margin-top: 8px;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  background: #FFFBF7;
+  border: 1px solid var(--accent-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plan-b-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.plan-b-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink-primary);
+}
+
+.plan-b-use-btn {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+.plan-b-use-btn.is-active {
+  background: var(--sage-soft);
+  border-color: rgba(79, 114, 93, 0.35);
+  color: var(--sage);
+}
+
+/* Nota de consultorio (días clave 2, 11, 13, 16, 19) */
+.office-note-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF4EC 100%);
+  border: 1px solid var(--accent-border);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.office-note-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.office-note-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.office-note-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.office-note-btn {
+  align-self: flex-start;
+}
+

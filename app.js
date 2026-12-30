@@ -19,7 +19,21 @@
   const STORAGE_KEY = "enero_sin_culpa_state_v1";
   const CONFIG = window.APP_CONFIG || {};
   const DAYS = Array.isArray(window.PROGRAM_DAYS) ? window.PROGRAM_DAYS : [];
+  const CHECKIN_CONFIG = window.CHECKIN_CONFIG || null;
+  const NOTAS_CONSULTORIO = window.NOTAS_CONSULTORIO || {};
   const MILESTONE_DAYS = [7, 14, 21];
+
+  function buildWhatsAppTopicUrl(topicText) {
+    const base = CONFIG.ENLACE_CONSULTA_WHATSAPP || "#";
+    if (!topicText || base === "#") return base;
+    try {
+      const url = new URL(base);
+      url.searchParams.set("text", topicText);
+      return url.toString();
+    } catch {
+      return base;
+    }
+  }
 
   const ENERGY_RESPONSES = {
     baja: "Hoy ve directo a tu versión mínima de 2 minutos. Cumplir en días pesados vale doble.",
@@ -1136,6 +1150,67 @@
     }
   }
 
+  function renderPrevDayCheckin(safeDay, selectedOptionId, forceExpanded) {
+    const energyCard = document.getElementById("energy-checkin-card");
+    const prevCard = document.getElementById("prev-day-checkin-card");
+    if (!prevCard) return;
+
+    const showPrevCheckin = !demoMode && safeDay >= 2 && Boolean(CHECKIN_CONFIG);
+    if (energyCard) {
+      energyCard.classList.toggle("hidden", showPrevCheckin);
+    }
+    prevCard.classList.toggle("hidden", !showPrevCheckin);
+    if (!showPrevCheckin) return;
+
+    const headingEl = document.getElementById("prev-checkin-heading");
+    const optionsEl = document.getElementById("prev-checkin-options");
+    const expandedEl = document.getElementById("prev-checkin-expanded");
+    const compactEl = document.getElementById("prev-checkin-compact");
+    const badgeEl = document.getElementById("prev-checkin-selected-badge");
+    const respEl = document.getElementById("prev-checkin-response");
+
+    if (headingEl && CHECKIN_CONFIG.pregunta) {
+      headingEl.textContent = CHECKIN_CONFIG.pregunta;
+    }
+
+    const opciones = Array.isArray(CHECKIN_CONFIG.opciones) ? CHECKIN_CONFIG.opciones : [];
+    if (optionsEl) {
+      optionsEl.innerHTML = opciones
+        .map((opt) => {
+          const active = opt.id === selectedOptionId;
+          return `<button type="button" class="prev-checkin-pill ${active ? "is-selected" : ""}" data-prev-checkin="${escapeHtml(opt.id)}" aria-pressed="${active}">${escapeHtml(opt.label)}</button>`;
+        })
+        .join("");
+
+      optionsEl.querySelectorAll("[data-prev-checkin]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const chosen = btn.dataset.prevCheckin;
+          const key = String(safeDay);
+          if (state.entries[key]) {
+            state.entries[key].prevCheckin = chosen;
+          } else {
+            state.drafts[key] = { ...(state.drafts[key] || {}), prevCheckin: chosen };
+          }
+          saveState();
+          renderPrevDayCheckin(safeDay, chosen, false);
+        });
+      });
+    }
+
+    const selectedObj = opciones.find((o) => o.id === selectedOptionId);
+    const isAnswered = Boolean(selectedObj) && !forceExpanded;
+
+    if (expandedEl) expandedEl.classList.toggle("hidden", isAnswered);
+    if (compactEl) compactEl.classList.toggle("hidden", !isAnswered);
+
+    if (isAnswered) {
+      if (badgeEl) badgeEl.textContent = `Ayer: ${selectedObj.label}`;
+      const list = CHECKIN_CONFIG.respuestas?.[selectedOptionId] || [];
+      const phrase = list.length > 0 ? list[(safeDay - 2) % list.length] : "";
+      if (respEl) respEl.textContent = phrase;
+    }
+  }
+
   // ==========================================================================
   // VISTA DIARIA
   // ==========================================================================
@@ -1162,8 +1237,9 @@
     }
     updateAudioButtons();
 
-    // Check-in de energía del día
+    // Check-in de energía (Día 1) o Check-in del día anterior (Día 2+)
     renderEnergyCheckin(savedEntry?.energy ?? draft?.energy ?? null);
+    renderPrevDayCheckin(safeDay, savedEntry?.prevCheckin ?? draft?.prevCheckin ?? null, false);
 
     // Banner de demo
     document.getElementById("demo-banner").classList.toggle("hidden", !demoMode);
@@ -1220,15 +1296,47 @@
     document.getElementById("clinical-authors").textContent = bc.autores || "";
     document.getElementById("clinical-explanation").textContent = bc.explicacion || "";
 
-    // 4. Pregunta de escala interactiva
+    // 4. Pregunta de escala interactiva + etiquetas min/max del día
     document.getElementById("scale-heading").textContent = dayData.preguntaEscala;
+    const minTickEl = document.getElementById("scale-tick-min");
+    const maxTickEl = document.getElementById("scale-tick-max");
+    if (minTickEl) {
+      minTickEl.textContent = dayData.escala?.min ? `1 · ${dayData.escala.min}` : "1 · Difícil";
+    }
+    if (maxTickEl) {
+      maxTickEl.textContent = dayData.escala?.max ? `10 · ${dayData.escala.max}` : "10 · Muy claro";
+    }
     const initialScale = savedEntry?.scale ?? draft?.scale ?? 5;
     const slider = document.getElementById("scale-slider");
     slider.value = String(initialScale);
     updateSliderVisuals(initialScale);
 
-    // 5. Micro-acción
+    // 5. Micro-acción + Plan B (30 seg)
     document.getElementById("microaction-heading").textContent = dayData.microAccion;
+    const planBWrap = document.getElementById("plan-b-wrap");
+    const planBToggle = document.getElementById("btn-toggle-plan-b");
+    const planBPanel = document.getElementById("plan-b-panel");
+    const planBText = document.getElementById("plan-b-text");
+    const planBUseBtn = document.getElementById("btn-use-plan-b");
+    const isPlanBActive = Boolean(savedEntry?.usedPlanB ?? draft?.usedPlanB);
+
+    if (planBWrap) {
+      const hasPlanB = Boolean(dayData.planB);
+      planBWrap.classList.toggle("hidden", !hasPlanB);
+      if (hasPlanB) {
+        if (planBText) planBText.textContent = dayData.planB;
+        if (planBToggle) planBToggle.setAttribute("aria-expanded", "false");
+        if (planBPanel) {
+          planBPanel.classList.remove("is-open");
+          planBPanel.setAttribute("aria-hidden", "true");
+        }
+        if (planBUseBtn) {
+          planBUseBtn.classList.toggle("is-active", isPlanBActive);
+          planBUseBtn.textContent = isPlanBActive ? "Plan B activo para hoy" : "Usar mi Plan B hoy";
+        }
+      }
+    }
+
     const textarea = document.getElementById("microaction-input");
     const initialText = savedEntry?.microAction ?? draft?.microAction ?? "";
     textarea.value = initialText;
@@ -1238,7 +1346,7 @@
       ? "Modo demo temporal (no guarda código)"
       : "Se guarda automáticamente en este dispositivo";
 
-    // 6. Botón de cierre táctil + feedback + puente clínico + tarjeta de logro
+    // 6. Botón de cierre táctil + feedback + nota de consultorio + puente clínico + tarjeta de logro
     const completeLabelEl = document.getElementById("btn-complete-label");
     const completeBtn = document.getElementById("btn-complete-day");
     completeBtn.classList.remove("is-holding", "is-completing");
@@ -1278,10 +1386,27 @@
       feedbackBox.classList.add("hidden");
     }
 
-    // Puente clínico inteligente a terapia cuando la escala guardada es 1, 2 o 3
+    // Nota de consultorio en días clave (2, 11, 13, 16, 19)
+    const officeNote = !demoMode ? NOTAS_CONSULTORIO[safeDay] || NOTAS_CONSULTORIO[String(safeDay)] || null : null;
+    const officeCard = document.getElementById("office-note-card");
+    if (officeCard) {
+      officeCard.classList.toggle("hidden", !officeNote);
+      if (officeNote) {
+        const labelEl = document.getElementById("office-note-label");
+        const textEl = document.getElementById("office-note-text");
+        const ctaTextEl = document.getElementById("office-note-cta-text");
+        const ctaBtn = document.getElementById("btn-office-note-cta");
+        if (labelEl) labelEl.textContent = officeNote.etiqueta || "Nota de consultorio";
+        if (textEl) textEl.textContent = officeNote.texto || "";
+        if (ctaTextEl) ctaTextEl.textContent = officeNote.ctaTexto || "Conocer cómo trabajamos en consulta";
+        if (ctaBtn) ctaBtn.href = buildWhatsAppTopicUrl(officeNote.whatsappTopic);
+      }
+    }
+
+    // Puente clínico inteligente (solo si escala <= 3 y NO existe Nota de consultorio en este día)
     const bridgeCard = document.getElementById("clinical-bridge-card");
     const bridgeBtn = document.getElementById("btn-clinical-bridge");
-    const showBridge = Boolean(savedEntry?.completed && Number(savedEntry.scale) <= 3);
+    const showBridge = Boolean(!officeNote && savedEntry?.completed && Number(savedEntry.scale) <= 3);
     if (bridgeCard) {
       bridgeCard.classList.toggle("hidden", !showBridge);
     }
@@ -1313,13 +1438,23 @@
   function handleCompleteCurrentDay() {
     const safeDay = demoMode ? 1 : state.currentDay;
     const maxDay = getPlanMaxDay();
+    const dayData = DAYS.find((d) => d.dia === safeDay) || DAYS[0];
     const scaleVal = Number(document.getElementById("scale-slider").value);
     const microInput = document.getElementById("microaction-input");
     const errorEl = document.getElementById("microaction-error");
-    const text = microInput.value.trim();
+    const key = String(safeDay);
+    const existing = demoMode ? demoEntry : state.entries[key];
+    const draftObj = demoMode ? demoDraft : state.drafts[key];
+    const usedPlanB = Boolean(draftObj?.usedPlanB ?? existing?.usedPlanB);
+    let text = microInput.value.trim();
+
+    if (!text && usedPlanB && dayData?.planB) {
+      text = `Plan B (30 seg): ${dayData.planB}`;
+      microInput.value = text;
+    }
 
     if (!text) {
-      errorEl.textContent = "Escribe tu micro-acción del día antes de completar (puede ser una frase muy breve).";
+      errorEl.textContent = "Escribe tu micro-acción del día (o activa tu Plan B de 30 seg) antes de completar.";
       errorEl.classList.remove("hidden");
       microInput.focus();
       return false;
@@ -1333,6 +1468,7 @@
         scale: scaleVal,
         microAction: text,
         energy: demoDraft.energy || null,
+        usedPlanB,
         completed: true,
         completedAt: new Date().toISOString(),
         completedDate: getTodayLocalDate()
@@ -1342,14 +1478,15 @@
       return true;
     }
 
-    const key = String(safeDay);
-    const existing = state.entries[key];
     const draftEnergy = state.drafts[key]?.energy ?? existing?.energy ?? null;
+    const draftPrevCheckin = state.drafts[key]?.prevCheckin ?? existing?.prevCheckin ?? null;
 
     state.entries[key] = {
       scale: scaleVal,
       microAction: text,
       energy: draftEnergy,
+      prevCheckin: draftPrevCheckin,
+      usedPlanB,
       completed: true,
       completedAt: existing?.completedAt || new Date().toISOString(),
       completedDate: existing?.completedDate || getTodayLocalDate()
@@ -2527,6 +2664,57 @@
     // Acordeón fluido de base clínica
     document.getElementById("clinical-accordion-trigger").addEventListener("click", () => {
       toggleFluidAccordion("clinical-accordion-trigger", "clinical-accordion-panel");
+    });
+
+    // Botón "Cambiar" del check-in del día anterior
+    document.getElementById("btn-prev-checkin-change")?.addEventListener("click", () => {
+      const key = String(state.currentDay);
+      const currentVal = state.entries[key]?.prevCheckin ?? state.drafts[key]?.prevCheckin ?? null;
+      renderPrevDayCheckin(state.currentDay, currentVal, true);
+    });
+
+    // Toggle Plan B (30 seg) para días pesados
+    document.getElementById("btn-toggle-plan-b")?.addEventListener("click", () => {
+      toggleFluidAccordion("btn-toggle-plan-b", "plan-b-panel");
+    });
+
+    // Activar Plan B (30 seg) y permitir guardar el día sin culpa
+    document.getElementById("btn-use-plan-b")?.addEventListener("click", () => {
+      const safeDay = demoMode ? 1 : state.currentDay;
+      const dayData = DAYS.find((d) => d.dia === safeDay) || DAYS[0];
+      const textarea = document.getElementById("microaction-input");
+      const useBtn = document.getElementById("btn-use-plan-b");
+      const planBPrefill = dayData?.planB ? `Plan B (30 seg): ${dayData.planB}` : "Plan B (30 seg) completado";
+
+      if (textarea && !textarea.value.trim()) {
+        textarea.value = planBPrefill;
+        document.getElementById("microaction-count").textContent = `${planBPrefill.length} / 400`;
+        document.getElementById("microaction-error").classList.add("hidden");
+      }
+
+      if (demoMode) {
+        demoDraft.usedPlanB = true;
+        if (textarea) demoDraft.microAction = textarea.value;
+      } else {
+        const key = String(safeDay);
+        if (state.entries[key]) {
+          state.entries[key].usedPlanB = true;
+          if (textarea && textarea.value.trim()) state.entries[key].microAction = textarea.value.trim();
+        } else {
+          state.drafts[key] = {
+            ...(state.drafts[key] || {}),
+            usedPlanB: true,
+            microAction: textarea ? textarea.value : planBPrefill
+          };
+        }
+        saveState();
+      }
+
+      if (useBtn) {
+        useBtn.classList.add("is-active");
+        useBtn.textContent = "Plan B activo para hoy";
+      }
+      showToast("Plan B (30 seg) listo para guardar sin culpa");
     });
 
     // Slider de escala

@@ -483,7 +483,7 @@
             </div>
           </header>
 
-          <!-- CHECK-IN DE ENERGÍA EN 1 TOQUE -->
+          <!-- CHECK-IN DE ENERGÍA EN 1 TOQUE (DÍA 1) -->
           <section id="energy-checkin-card" class="card energy-card" aria-labelledby="energy-heading">
             <p id="energy-heading" class="energy-question">¿Cómo llega tu energía hoy?</p>
             <div class="energy-pills" role="group" aria-label="Nivel de energía de hoy">
@@ -498,6 +498,21 @@
               </button>
             </div>
             <p id="energy-micro-response" class="energy-response hidden" role="status"></p>
+          </section>
+
+          <!-- CHECK-IN DEL DÍA ANTERIOR (DÍA 2 EN ADELANTE) -->
+          <section id="prev-day-checkin-card" class="card prev-checkin-card hidden" aria-labelledby="prev-checkin-heading">
+            <div id="prev-checkin-expanded">
+              <p id="prev-checkin-heading" class="energy-question">Antes de empezar hoy: ¿qué pasó con tu micro-acción de ayer?</p>
+              <div id="prev-checkin-options" class="prev-checkin-pills" role="group" aria-label="Seguimiento de ayer"></div>
+            </div>
+            <div id="prev-checkin-compact" class="prev-checkin-compact hidden">
+              <div class="prev-checkin-compact-top">
+                <span id="prev-checkin-selected-badge" class="prev-checkin-badge">La hice</span>
+                <button type="button" id="btn-prev-checkin-change" class="text-link-btn">Cambiar</button>
+              </div>
+              <p id="prev-checkin-response" class="energy-response" role="status"></p>
+            </div>
           </section>
 
           <!-- 2. Lectura breve y práctica -->
@@ -567,9 +582,8 @@
                 aria-labelledby="scale-heading"
               />
               <div class="slider-ticks" aria-hidden="true">
-                <span>1 · Difícil</span>
-                <span>5 · En proceso</span>
-                <span>10 · Muy claro</span>
+                <span id="scale-tick-min">1 · Difícil</span>
+                <span id="scale-tick-max">10 · Muy claro</span>
               </div>
             </div>
           </section>
@@ -578,6 +592,31 @@
           <section class="card interactive-card" aria-labelledby="microaction-heading">
             <div class="section-kicker">Paso 2 · Tu micro-acción del día</div>
             <h2 id="microaction-heading" class="interactive-question"></h2>
+
+            <!-- Toggle Plan B (30 seg) para días pesados -->
+            <div id="plan-b-wrap" class="plan-b-wrap hidden">
+              <button
+                type="button"
+                id="btn-toggle-plan-b"
+                class="plan-b-toggle"
+                aria-expanded="false"
+                aria-controls="plan-b-panel"
+              >
+                <span class="plan-b-toggle-label">Hoy tuve un día pesado · Ver Plan B (30 seg)</span>
+                <svg class="icon icon-xs accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="plan-b-panel" class="accordion-collapse" aria-hidden="true">
+                <div class="accordion-collapse-inner">
+                  <div class="plan-b-box">
+                    <span class="plan-b-eyebrow">Versión mínima sin culpa (30 seg)</span>
+                    <p id="plan-b-text" class="plan-b-text"></p>
+                    <button type="button" id="btn-use-plan-b" class="btn btn-secondary btn-sm plan-b-use-btn">
+                      Usar mi Plan B hoy
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             <label for="microaction-input" class="sr-only">Escribe tu micro-acción del día</label>
             <textarea
@@ -614,7 +653,19 @@
               </button>
             </div>
 
-            <!-- Puente clínico inteligente (solo si la escala guardada es 1, 2 o 3) -->
+            <!-- Nota de consultorio (días clave: 2, 11, 13, 16, 19) -->
+            <aside id="office-note-card" class="office-note-card hidden" aria-label="Nota de consultorio">
+              <div class="office-note-header">
+                <span id="office-note-label" class="office-note-eyebrow">Nota de consultorio</span>
+              </div>
+              <p id="office-note-text" class="office-note-text"></p>
+              <a id="btn-office-note-cta" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm office-note-btn">
+                <span id="office-note-cta-text">Conocer cómo trabajamos en consulta</span>
+                <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+              </a>
+            </aside>
+
+            <!-- Puente clínico inteligente (solo si la escala guardada es 1, 2 o 3 y el día no tiene Nota de consultorio) -->
             <aside id="clinical-bridge-card" class="clinical-bridge-card hidden" aria-label="Acompañamiento profesional">
               <div class="clinical-bridge-icon" aria-hidden="true">
                 <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
