@@ -83,13 +83,13 @@ export async function onRequestPost({ request, env }) {
     if (!mpRes.ok || !mpPayment) {
       return jsonResponse(
         { ok: false, error: "No se pudo verificar el pago con Mercado Pago. Intenta de nuevo." },
-        502
+        500
       );
     }
   } catch {
     return jsonResponse(
       { ok: false, error: "Error de conexión al validar tu pago con Mercado Pago." },
-      502
+      500
     );
   }
 

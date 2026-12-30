@@ -80,11 +80,7 @@ export async function onRequestPost({ request, env }) {
       return jsonResponse(
         {
           ok: false,
-          error: "No se pudo iniciar el pago con Mercado Pago. Intenta de nuevo en unos segundos.",
-          mp_status: mpRes.status,
-          mp_error: mpData?.error || null,
-          mp_message: mpData?.message || null,
-          mp_cause: Array.isArray(mpData?.cause) ? mpData.cause : null
+          error: "No se pudo iniciar el pago con Mercado Pago. Intenta de nuevo en unos segundos."
         },
         500
       );
@@ -95,12 +91,11 @@ export async function onRequestPost({ request, env }) {
       init_point: mpData.init_point,
       preference_id: mpData.id || null
     });
-  } catch (err) {
+  } catch {
     return jsonResponse(
       {
         ok: false,
-        error: "Error de conexión con Mercado Pago. Intenta nuevamente.",
-        detail: err?.message || "network_error"
+        error: "Error de conexión con Mercado Pago. Intenta nuevamente."
       },
       500
     );

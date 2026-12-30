@@ -52,7 +52,7 @@ export async function onRequestPost({ request, env }) {
   const deviceToken = generateDeviceToken();
   const now = new Date().toISOString();
 
-  await db
+  const upd = await db
     .prepare(
       `UPDATE access_codes
        SET status = 'active', pin_hash = ?, device_tokens = ?, updated_at = ?
@@ -60,6 +60,17 @@ export async function onRequestPost({ request, env }) {
     )
     .bind(pinHash, JSON.stringify([deviceToken]), now, code)
     .run();
+
+  if (!upd?.meta?.changes) {
+    return jsonResponse(
+      {
+        ok: false,
+        alreadyActive: true,
+        error: "Este código ya fue activado. Inicia sesión con tu PIN de 4 dígitos."
+      },
+      409
+    );
+  }
 
   return jsonResponse({
     ok: true,

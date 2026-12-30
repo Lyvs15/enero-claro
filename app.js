@@ -1545,7 +1545,10 @@
       seen.get(day.fase).days.push(day);
     });
 
-    const upgradeUrl = CONFIG.ENLACE_UPGRADE_21_DIAS || "#";
+    const upgradeTopic = state.accessCode
+      ? `Hola, ya tengo el Plan de 14 días en Enero Claro (código ${state.accessCode}) y me gustaría desbloquear la semana de consolidación (Días 15–21) pagando solo la diferencia.`
+      : "Hola, ya tengo el Plan de 14 días en Enero Claro y me gustaría desbloquear la semana de consolidación (Días 15–21) pagando solo la diferencia.";
+    const upgradeUrl = buildWhatsAppTopicUrl(upgradeTopic);
 
     container.innerHTML = phases
       .map((phase) => {
@@ -1648,7 +1651,7 @@
                  Desbloquear semana de consolidación (Días 15–21)
                </a>
                <button type="button" class="link-subtle" data-open-upgrade-code>
-                 ¿Ya tienes el código ENERO21? Actívalo aquí
+                 ¿Ya tienes tu código de 21 días? Actívalo aquí
                </button>
              </div>`
           : "";
@@ -1788,7 +1791,10 @@
 
     const upgradeCard = document.getElementById("summary-upgrade-card");
     const upgradeLink = document.getElementById("summary-upgrade-link");
-    upgradeLink.href = CONFIG.ENLACE_UPGRADE_21_DIAS || "#";
+    const summaryUpgradeTopic = state.accessCode
+      ? `Hola, completé el Plan de 14 días en Enero Claro (código ${state.accessCode}) y quiero desbloquear la semana de consolidación (Días 15–21) pagando solo la diferencia.`
+      : "Hola, completé el Plan de 14 días en Enero Claro y quiero desbloquear la semana de consolidación (Días 15–21) pagando solo la diferencia.";
+    upgradeLink.href = buildWhatsAppTopicUrl(summaryUpgradeTopic);
     upgradeCard.classList.toggle("hidden", state.plan !== 14);
 
     const therapyBtn = document.getElementById("btn-book-therapy");
@@ -2133,45 +2139,7 @@
         return null;
       }
 
-      // Flujo 2: Compatibilidad ?unlock=ENERO14|ENERO21
-      const rawParam = url.searchParams.get("unlock");
-      if (!rawParam) return null;
-
-      const entered = rawParam.trim().toUpperCase();
-      const code14 = (CONFIG.CODIGOS?.PLAN_14 || "ENERO14").toUpperCase();
-      const code21 = (CONFIG.CODIGOS?.PLAN_21 || "ENERO21").toUpperCase();
-
-      let targetPlan = null;
-      let matchedCode = null;
-      if (entered === code14) {
-        targetPlan = 14;
-        matchedCode = code14;
-      } else if (entered === code21) {
-        targetPlan = 21;
-        matchedCode = code21;
-      }
-
-      if (!targetPlan) return null;
-
-      const hadExistingPlan = Boolean(state.plan);
-      demoMode = false;
-      state.plan = targetPlan;
-      if (!hadExistingPlan) {
-        state.onboardingCompleted = false;
-        state.onboardingStep = 1;
-        state.currentDay = 1;
-        state.activeView = "day";
-      }
-      saveState();
-
-      url.searchParams.delete("unlock");
-      const cleanPath =
-        url.pathname +
-        (url.searchParams.toString() ? `?${url.searchParams.toString()}` : "") +
-        url.hash;
-      window.history.replaceState({}, document.title, cleanPath);
-
-      return { plan: targetPlan, code: matchedCode, needsPinSetup: false };
+      return null;
     } catch {
       return null;
     }
@@ -2337,8 +2305,7 @@
       { id: "landing-buy-14", plan: 14 },
       { id: "landing-buy-21", plan: 21 },
       { id: "link-buy-14", plan: 14 },
-      { id: "link-buy-21", plan: 21 },
-      { id: "summary-upgrade-link", plan: 21 }
+      { id: "link-buy-21", plan: 21 }
     ].forEach(({ id, plan }) => {
       const el = document.getElementById(id);
       if (el) {
@@ -2382,9 +2349,6 @@
       errorEl.classList.add("hidden");
       if (submitBtn) submitBtn.disabled = true;
 
-      const code14 = (CONFIG.CODIGOS?.PLAN_14 || "ENERO14").toUpperCase();
-      const code21 = (CONFIG.CODIGOS?.PLAN_21 || "ENERO21").toUpperCase();
-
       try {
         const res = await fetch("/api/auth/check", {
           method: "POST",
@@ -2392,39 +2356,13 @@
           body: JSON.stringify({ code: entered })
         });
 
-        // Si estamos en un servidor estático sin Pages Functions (404 HTML o 501), permitir códigos locales ENERO14/ENERO21
         const ctype = res.headers.get("content-type") || "";
         if (!ctype.includes("application/json")) {
-          if (entered === code14 || entered === code21) {
-            demoMode = false;
-            closeModal("modal-code");
-            state.plan = entered === code21 ? 21 : 14;
-            state.onboardingCompleted = false;
-            state.onboardingStep = 1;
-            state.currentDay = 1;
-            state.activeView = "day";
-            saveState(true);
-            renderApp();
-            return;
-          }
-          throw new Error("Servicio de códigos no disponible en vista local.");
+          throw new Error("Servicio de verificación no disponible en este momento.");
         }
 
         const data = await res.json();
         if (!res.ok || !data.ok) {
-          // Fallback opcional para códigos legacy si aún se usan en pruebas
-          if (entered === code14 || entered === code21) {
-            demoMode = false;
-            closeModal("modal-code");
-            state.plan = entered === code21 ? 21 : 14;
-            state.onboardingCompleted = false;
-            state.onboardingStep = 1;
-            state.currentDay = 1;
-            state.activeView = "day";
-            saveState(true);
-            renderApp();
-            return;
-          }
           throw new Error(data.error || "Código no encontrado.");
         }
 
@@ -2989,14 +2927,35 @@
       }
     });
 
-    // Upgrade por código ENERO21 desde ajustes
-    document.getElementById("upgrade-code-form").addEventListener("submit", (e) => {
+    // Upgrade por código único de 21 días desde ajustes (validado en D1)
+    document.getElementById("upgrade-code-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = document.getElementById("upgrade-code-input");
       const msgEl = document.getElementById("upgrade-code-msg");
-      const code21 = (CONFIG.CODIGOS?.PLAN_21 || "ENERO21").toUpperCase();
+      const entered = input.value.trim().toUpperCase().replace(/\s+/g, "");
 
-      if (input.value.trim().toUpperCase() === code21) {
+      if (!entered) {
+        msgEl.textContent = "Ingresa el código único de 21 días que recibiste.";
+        msgEl.className = "form-feedback is-error";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/auth/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: entered })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || Number(data.planDays) !== 21) {
+          msgEl.textContent =
+            "Ese código no corresponde a un Plan de 21 días válido. Si necesitas el upgrade, escríbenos por WhatsApp.";
+          msgEl.className = "form-feedback is-error";
+          msgEl.classList.remove("hidden");
+          return;
+        }
+
         state.plan = 21;
         saveState();
         if (state.notificationsEnabled && oneSignalReady) {
@@ -3010,8 +2969,8 @@
           closeModal("modal-settings");
           renderApp();
         }, 900);
-      } else {
-        msgEl.textContent = `Código no válido para el upgrade. Ingresa ${code21}.`;
+      } catch {
+        msgEl.textContent = "No se pudo verificar el código. Revisa tu conexión e intenta de nuevo.";
         msgEl.className = "form-feedback is-error";
         msgEl.classList.remove("hidden");
       }
