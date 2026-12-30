@@ -6,37 +6,50 @@ import {
 } from "../_lib.js";
 
 /**
+ * Determina el plan real pagado a partir de la respuesta oficial de Mercado Pago
+ * (external_reference o transaction_amount) para evitar manipulación de la URL.
+ */
+function resolveVerifiedPlanDays(mpPayment) {
+  const ref = String(mpPayment?.external_reference || "").trim().toLowerCase();
+  const amount = Number(mpPayment?.transaction_amount || 0);
+
+  if (ref === "enero-claro-21" || amount >= 149) return 21;
+  if (ref === "enero-claro-14" || amount >= 99) return 14;
+  return null;
+}
+
+/**
  * POST /api/mp/claim
- * Retorno automático de Mercado Pago (?paid=14|21 & payment_id/collection_id & status=approved).
+ * Retorno automático de Mercado Pago (?paid=14|21 & payment_id/collection_id).
+ * Blindado: consulta GET https://api.mercadopago.com/v1/payments/{paymentId} con MP_ACCESS_TOKEN
+ * para verificar status === "approved" y monto/referencia reales antes de emitir el código único en D1.
  * Idempotente por mp_payment_id: si recarga con el mismo payment_id devuelve el mismo código sin duplicar.
  */
 export async function onRequestPost({ request, env }) {
   const { db, error } = requireDb(env);
   if (error) return error;
 
-  const body = await readJsonBody(request);
-  const planDays = Number(body?.planDays);
-  const paymentId = String(body?.paymentId || "")
-    .trim()
-    .replace(/[^a-zA-Z0-9_-]/g, "");
-  const status = String(body?.status || "").trim().toLowerCase();
-
-  if (planDays !== 14 && planDays !== 21) {
-    return jsonResponse({ ok: false, error: "Plan no válido (debe ser 14 o 21)." }, 400);
-  }
-
-  if (!paymentId || paymentId.length < 4 || paymentId.length > 80) {
-    return jsonResponse({ ok: false, error: "Falta el identificador de pago de Mercado Pago." }, 400);
-  }
-
-  if (status !== "approved") {
+  const mpToken = String(env?.MP_ACCESS_TOKEN || "").trim();
+  if (!mpToken) {
     return jsonResponse(
-      { ok: false, error: "El pago aún no aparece como aprobado. Cuando se acredite, vuelve a abrir este enlace." },
-      400
+      {
+        ok: false,
+        error: "Falta configurar MP_ACCESS_TOKEN en Cloudflare Pages para verificar pagos."
+      },
+      503
     );
   }
 
-  // Verificar si este payment_id ya emitió un código antes
+  const body = await readJsonBody(request);
+  const paymentId = String(body?.paymentId || "")
+    .trim()
+    .replace(/[^0-9]/g, "");
+
+  if (!paymentId || paymentId.length < 4 || paymentId.length > 32) {
+    return jsonResponse({ ok: false, error: "Identificador de pago de Mercado Pago no válido." }, 400);
+  }
+
+  // 1. Idempotencia rápida: si este payment_id ya emitió un código en D1, devolver el mismo
   const existing = await db
     .prepare("SELECT code, plan_days, status FROM access_codes WHERE mp_payment_id = ?")
     .bind(paymentId)
@@ -52,10 +65,60 @@ export async function onRequestPost({ request, env }) {
     });
   }
 
+  // 2. Verificación real servidor-a-servidor contra la API de Mercado Pago
+  let mpPayment;
+  try {
+    const mpRes = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(paymentId)}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${mpToken}`
+      }
+    });
+
+    if (mpRes.status === 404) {
+      return jsonResponse({ ok: false, error: "No encontramos ese pago en Mercado Pago." }, 404);
+    }
+
+    mpPayment = await mpRes.json().catch(() => null);
+    if (!mpRes.ok || !mpPayment) {
+      return jsonResponse(
+        { ok: false, error: "No se pudo verificar el pago con Mercado Pago. Intenta de nuevo." },
+        502
+      );
+    }
+  } catch {
+    return jsonResponse(
+      { ok: false, error: "Error de conexión al validar tu pago con Mercado Pago." },
+      502
+    );
+  }
+
+  if (String(mpPayment.status || "").toLowerCase() !== "approved") {
+    return jsonResponse(
+      {
+        ok: false,
+        error: "Tu pago aún no aparece aprobado en Mercado Pago. En cuanto se acredite, vuelve a abrir este enlace."
+      },
+      402
+    );
+  }
+
+  const verifiedPlanDays = resolveVerifiedPlanDays(mpPayment);
+  if (!verifiedPlanDays) {
+    return jsonResponse(
+      {
+        ok: false,
+        error: "El monto o referencia del pago no corresponde a un plan de Enero Claro."
+      },
+      400
+    );
+  }
+
+  // 3. Emitir código único en D1 vinculado a este payment_id
   try {
     const created = await insertUniqueCode(db, {
-      planDays,
-      note: `Mercado Pago #${paymentId}`,
+      planDays: verifiedPlanDays,
+      note: `Mercado Pago #${paymentId} ($${mpPayment.transaction_amount} MXN)`,
       mpPaymentId: paymentId
     });
     return jsonResponse({
@@ -66,7 +129,7 @@ export async function onRequestPost({ request, env }) {
       alreadyClaimed: false
     });
   } catch {
-    // En caso de condición de carrera simultánea, consultamos el registro recién insertado
+    // Condición de carrera simultánea: devolver el código recién creado
     const retry = await db
       .prepare("SELECT code, plan_days, status FROM access_codes WHERE mp_payment_id = ?")
       .bind(paymentId)
@@ -80,6 +143,6 @@ export async function onRequestPost({ request, env }) {
         alreadyClaimed: true
       });
     }
-    return jsonResponse({ ok: false, error: "No se pudo emitir tu código. Intenta recargar en unos segundos." }, 500);
+    return jsonResponse({ ok: false, error: "No se pudo emitir tu código. Recarga la página en unos segundos." }, 500);
   }
 }

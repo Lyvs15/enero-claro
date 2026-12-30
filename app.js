@@ -1924,16 +1924,47 @@
     }
   }
 
+  async function startMercadoPagoCheckout(planDays, triggerEl) {
+    if (triggerEl?.dataset.loading === "true") return;
+    const originalText = triggerEl ? triggerEl.textContent : "";
+
+    if (triggerEl) {
+      triggerEl.dataset.loading = "true";
+      triggerEl.setAttribute("aria-busy", "true");
+      triggerEl.textContent = "Abriendo pago seguro...";
+    }
+
+    try {
+      const res = await fetch("/api/mp/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planDays: Number(planDays) })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok || !data.init_point) {
+        throw new Error(data.error || "No se pudo abrir Mercado Pago. Intenta de nuevo.");
+      }
+      window.location.href = data.init_point;
+    } catch (err) {
+      if (triggerEl) {
+        triggerEl.dataset.loading = "false";
+        triggerEl.removeAttribute("aria-busy");
+        triggerEl.textContent = originalText;
+      }
+      showToast(err.message || "Error al conectar con Mercado Pago.");
+    }
+  }
+
   /**
    * Revisa retornos automáticos de Mercado Pago:
-   *  1) ?paid=14|21 & payment_id (o collection_id) & status=approved (o collection_status=approved) -> /api/mp/claim
+   *  1) ?paid=14|21 & payment_id (o collection_id) -> /api/mp/claim (verifica directo en API de Mercado Pago)
    *  2) ?unlock=ENERO14|ENERO21 (compatibilidad directa)
    */
   async function handleAutoUnlockFromUrl() {
     try {
       const url = new URL(window.location.href);
 
-      // Flujo 1: Retorno Mercado Pago -> emite código único idempotente en D1
+      // Flujo 1: Retorno Mercado Pago -> verifica pago real con MP_ACCESS_TOKEN y emite código único en D1
       const paidPlan = Number(url.searchParams.get("paid"));
       const paymentId = url.searchParams.get("payment_id") || url.searchParams.get("collection_id");
       const mpStatus = (
@@ -1942,9 +1973,8 @@
         ""
       ).toLowerCase();
 
-      if ((paidPlan === 14 || paidPlan === 21) && paymentId && mpStatus === "approved") {
-        // Limpiar parámetros de la barra inmediatamente
-        ["paid", "payment_id", "collection_id", "status", "collection_status", "preference_id", "merchant_order_id", "payment_type"].forEach(
+      if ((paidPlan === 14 || paidPlan === 21) && paymentId && mpStatus !== "rejected") {
+        ["paid", "payment_id", "collection_id", "status", "collection_status", "preference_id", "merchant_order_id", "payment_type", "site_id", "processing_mode", "merchant_account_id"].forEach(
           (k) => url.searchParams.delete(k)
         );
         const cleanPath =
@@ -1956,13 +1986,13 @@
         const res = await fetch("/api/mp/claim", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ planDays: paidPlan, paymentId, status: "approved" })
+          body: JSON.stringify({ planDays: paidPlan, paymentId })
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.ok && data.code) {
           return { plan: data.planDays, code: data.code, needsPinSetup: true };
         }
-        showToast(data.error || "No se pudo validar el pago automáticamente.");
+        showToast(data.error || "No se pudo validar tu pago automáticamente.");
         return null;
       }
 
@@ -2161,9 +2191,26 @@
   // MANEJADORES DE EVENTOS
   // ==========================================================================
   function bindEvents() {
-    // 1. Mini-landing, audio de cascada y bottom sheet "Ya tengo código" (Código + PIN 4 dígitos)
+    // 1. Mini-landing, audio de cascada, Checkout Pro y bottom sheet "Ya tengo código"
     document.querySelectorAll("[data-waterfall-toggle]").forEach((btn) => {
       btn.addEventListener("click", toggleWaterfallAudio);
+    });
+
+    [
+      { id: "landing-buy-14", plan: 14 },
+      { id: "landing-buy-21", plan: 21 },
+      { id: "link-buy-14", plan: 14 },
+      { id: "link-buy-21", plan: 21 },
+      { id: "summary-upgrade-link", plan: 21 }
+    ].forEach(({ id, plan }) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.removeAttribute("target");
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          startMercadoPagoCheckout(plan, el);
+        });
+      }
     });
 
     document.getElementById("btn-open-code-sheet")?.addEventListener("click", () => {

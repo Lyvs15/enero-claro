@@ -19,34 +19,28 @@ window.APP_CONFIG = {
   ONESIGNAL_APP_ID: "9efee55d-426d-4dcc-9011-ba9c55c1d8a0",
 
   /**
-   * 2. LOS 2 LINKS DE PAGO DE MERCADO PAGO (Modal de compra)
+   * 2. MERCADO PAGO CHECKOUT PRO (AUTOMÁTICO CON MP_ACCESS_TOKEN)
    *    -----------------------------------------------------------------------
-   *    PEGA AQUÍ TUS 2 LINKS DE MERCADO PAGO:
-   *    - Plan 14 días ($99 MXN): configura en Mercado Pago la URL de retorno
-   *      aprobado hacia: https://enero.psicologoscercadeti.com/?unlock=ENERO14
-   *    - Plan 21 días ($149 MXN): configura en Mercado Pago la URL de retorno
-   *      aprobado hacia: https://enero.psicologoscercadeti.com/?unlock=ENERO21
+   *    Los botones de compra ahora generan un pago seguro en vivo mediante
+   *    /api/mp/checkout usando la variable de entorno MP_ACCESS_TOKEN en
+   *    Cloudflare Pages (Settings -> Variables and Secrets).
+   *    Estos enlaces quedan solo como respaldo en caso de modo sin backend.
    */
-  ENLACE_COMPRA_14_DIAS: "https://mpago.la/PEGA_AQUI_LINK_PLAN_14_DIAS",
-  ENLACE_COMPRA_21_DIAS: "https://mpago.la/PEGA_AQUI_LINK_PLAN_21_DIAS",
+  ENLACE_COMPRA_14_DIAS: "#landing-plans",
+  ENLACE_COMPRA_21_DIAS: "#landing-plans",
 
   /**
    * 3. LINK PARA DESBLOQUEAR SEMANA DE CONSOLIDACIÓN (Días 15–21)
-   *    -----------------------------------------------------------------------
-   *    Para usuarios que iniciaron en Plan 14 días y desean pasar a 21 días.
-   *    Puedes pegar el link de Mercado Pago del Plan 21 días o tu WhatsApp.
    */
-  ENLACE_UPGRADE_21_DIAS: "https://mpago.la/PEGA_AQUI_LINK_PLAN_21_DIAS",
+  ENLACE_UPGRADE_21_DIAS: "#landing-plans",
 
   /**
    * 4. LINK DE WHATSAPP (Consulta psicológica y pacientes activos)
    *    -----------------------------------------------------------------------
-   *    PEGA AQUÍ TU LINK DE WHATSAPP:
-   *    Se usa en el botón "Agendar consulta psicológica" del resumen final
-   *    y en el aviso para pacientes activos dentro del modal de compra.
+   *    Reemplaza [PEGA_AQUI_TUS_10_DIGITOS] por tu número a 10 dígitos en México.
    */
   ENLACE_CONSULTA_WHATSAPP:
-    "https://wa.me/5210000000000?text=Hola%20Psic.%20Luis%20Yael%2C%20me%20comunico%20desde%20Enero%20Claro",
+    "https://wa.me/52[PEGA_AQUI_TUS_10_DIGITOS]?text=Hola%2C%20vengo%20de%20Enero%20Claro%20y%20me%20gustar%C3%ADa%20informaci%C3%B3n.",
 
   /**
    * 5. CÓDIGOS DE ACCESO POR PLAN (no distingue mayúsculas/minúsculas)

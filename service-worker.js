@@ -10,7 +10,7 @@
  *   para convivir sin conflictos con OneSignal (scope "/onesignal/").
  */
 
-const CACHE_NAME = "enero-claro-v3.0.0";
+const CACHE_NAME = "enero-claro-v3.3.0";
 
 const APP_SHELL_ASSETS = [
   "/",
