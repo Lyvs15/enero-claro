@@ -77,8 +77,27 @@
           </div>
         </aside>
 
-        <!-- HERO CENTRADO (MÁX. 760PX) -->
+        <!-- HERO CENTRADO (MÁX. 760PX) CON CASCADA DIBUJADA A MANO EN FONDO -->
         <section class="landing-hero" aria-labelledby="hero-title">
+          <div class="waterfall-bg waterfall-bg-hero" aria-hidden="true">
+            <svg viewBox="0 0 640 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Risco orgánico minimalista estilo grabado a tinta -->
+              <path d="M58 64 C118 52, 166 56, 224 68 C258 75, 294 66, 338 64 C394 62, 444 74, 512 62 C550 56, 578 58, 602 68" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M96 80 C142 74, 184 82, 226 84 M412 82 C460 76, 508 82, 562 76" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/>
+              <!-- Hilos de agua cayendo suavemente -->
+              <path class="wf-stream wf-s1" d="M254 72 C252 132, 250 198, 246 266" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path class="wf-stream wf-s2" d="M276 70 C275 136, 274 202, 270 274" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              <path class="wf-stream wf-s3" d="M300 68 C301 134, 302 204, 300 280" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path class="wf-stream wf-s4" d="M324 68 C326 138, 328 206, 330 276" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              <path class="wf-stream wf-s5" d="M348 70 C351 132, 355 198, 360 270" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path class="wf-stream wf-s6" d="M372 72 C376 128, 381 190, 388 262" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+              <!-- Bruma y ondas serenas en el estanque -->
+              <path d="M188 278 C232 268, 276 286, 322 278 C368 270, 412 286, 456 276" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M148 296 C214 288, 280 304, 344 294 C406 285, 454 300, 502 292" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" opacity="0.72"/>
+              <path d="M210 314 C274 308, 362 320, 434 312" stroke="currentColor" stroke-width="0.95" stroke-linecap="round" opacity="0.5"/>
+            </svg>
+          </div>
+
           <p class="hero-badge" id="welcome-professional">
             Psicólogos Cerca de Ti · Psicología basada en evidencia
           </p>
@@ -110,7 +129,7 @@
             </li>
             <li class="trust-chip">
               <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <span>100% privado en tu teléfono</span>
+              <span>100% privado con tu PIN</span>
             </li>
           </ul>
         </section>
@@ -139,92 +158,6 @@
               <p class="how-step-desc">Tu progreso se guarda en tu mapa visual y tienes Plan B para días pesados.</p>
             </li>
           </ol>
-        </section>
-
-        <!-- VISTA PREVIA INTERACTIVA (MOCKUP REAL DEL DÍA 1) -->
-        <section class="landing-preview-section" aria-labelledby="preview-heading">
-          <div class="preview-split">
-            <div class="preview-intro">
-              <p class="eyebrow">Vista previa interactiva</p>
-              <h2 id="preview-heading" class="section-title">Así se ve tu pausa diaria</h2>
-              <p class="section-subtitle">
-                Nada de PDFs eternos que terminan olvidados. Toca el acordeón clínico o mueve la escala para probar la sensación real de cada día.
-              </p>
-            </div>
-
-            <div class="card preview-mockup-card">
-              <div class="preview-top-meta">
-                <span class="phase-label">Día 1 · Limpieza y Enfoque</span>
-                <span class="time-badge">
-                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                  <span>3 min</span>
-                </span>
-              </div>
-
-              <h3 class="preview-day-title">Soltar el 'más de lo mismo'</h3>
-              <p class="preview-excerpt">
-                Cada enero intentamos resolver el agotamiento con más exigencia y listas eternas. Hoy no vas a planear todo tu año: solo vas a soltar la estrategia repetitiva que ya demostró que no te funciona.
-              </p>
-
-              <!-- Acordeón fluido de Base Clínica -->
-              <div class="accordion preview-accordion">
-                <button
-                  type="button"
-                  id="preview-accordion-trigger"
-                  class="accordion-trigger"
-                  aria-expanded="false"
-                  aria-controls="preview-accordion-panel"
-                >
-                  <span class="accordion-title-group">
-                    <svg class="icon icon-sm accordion-book-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-                    <span>¿Por qué funciona esto? (Base clínica)</span>
-                  </span>
-                  <svg class="icon icon-sm accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
-                <div id="preview-accordion-panel" class="accordion-collapse" aria-hidden="true">
-                  <div class="accordion-collapse-inner">
-                    <div class="accordion-panel">
-                      <div class="clinical-grid">
-                        <div class="clinical-item">
-                          <span class="clinical-label">Respaldo clínico</span>
-                          <p class="clinical-value">
-                            Terapia Breve Orientada a Soluciones y Estratégica — Steve de Shazer · Paul Watzlawick
-                          </p>
-                        </div>
-                        <div class="clinical-item">
-                          <span class="clinical-label">Por qué funciona</span>
-                          <p class="clinical-value clinical-explanation">
-                            Interrumpir estrategias repetitivas que agotan y medir avances en escala 1–10 reduce el pensamiento "todo o nada" desde el primer día.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Deslizador interactivo 1-10 -->
-              <div class="preview-scale-block">
-                <div class="preview-scale-header">
-                  <span class="clinical-label">Escala interactiva (1–10)</span>
-                  <span class="preview-scale-readout">
-                    <strong id="preview-scale-val">6</strong>/10 ·
-                    <span id="preview-scale-label">Equilibrio en construcción</span>
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  id="preview-scale-slider"
-                  class="scale-slider"
-                  min="1"
-                  max="10"
-                  step="1"
-                  value="6"
-                  aria-label="Prueba el deslizador de escala del 1 al 10"
-                />
-              </div>
-            </div>
-          </div>
         </section>
 
         <!-- BENTO GRID: QUÉ VAS A LOGRAR (3 TARJETAS ASIMÉTRICAS EN DESKTOP) -->
@@ -285,8 +218,9 @@
                   <p class="plan-card-sub">Arranque claro y sin saturación</p>
                 </div>
                 <div class="plan-price-col">
+                  <span class="price-regular">$199 MXN</span>
                   <span class="plan-card-price" id="landing-price-14">$99 MXN</span>
-                  <span class="launch-price-tag">Precio de lanzamiento</span>
+                  <span class="launch-price-tag">50% · Tarifa de lanzamiento</span>
                 </div>
               </div>
 
@@ -320,8 +254,9 @@
                   <p class="plan-card-sub">Hábito consolidado para todo el año</p>
                 </div>
                 <div class="plan-price-col">
+                  <span class="price-regular price-regular-dark">$299 MXN</span>
                   <span class="plan-card-price" id="landing-price-21">$149 MXN</span>
-                  <span class="launch-price-tag launch-price-tag-dark">Precio de lanzamiento</span>
+                  <span class="launch-price-tag launch-price-tag-dark">50% · Tarifa de lanzamiento</span>
                 </div>
               </div>
 
@@ -503,6 +438,14 @@
           <span>Modo demostración gratuita · Día 1</span>
           <button type="button" id="btn-demo-enter-code" class="demo-banner-btn">
             Ingresar código
+          </button>
+        </div>
+
+        <div class="day-atmosphere-bar">
+          <p id="dynamic-greeting" class="dynamic-greeting">Buenos días</p>
+          <button type="button" id="btn-waterfall-audio-day" class="audio-toggle-btn" data-waterfall-toggle aria-pressed="false">
+            <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c1.8-2 3.6-2 5.4 0s3.6 2 5.4 0 3.6-2 5.4 0 3.6 2 3.8 0"/><path d="M2 17c1.8-2 3.6-2 5.4 0s3.6 2 5.4 0 3.6-2 5.4 0 3.6 2 3.8 0"/><path d="M2 7c1.8-2 3.6-2 5.4 0s3.6 2 5.4 0 3.6-2 5.4 0 3.6 2 3.8 0"/></svg>
+            <span data-waterfall-label>Sonido de cascada</span>
           </button>
         </div>
 
@@ -990,8 +933,9 @@
                   <p class="plan-card-sub">Arranque claro y sin saturación</p>
                 </div>
                 <div class="plan-price-col">
+                  <span class="price-regular">$199 MXN</span>
                   <span class="plan-card-price" id="price-plan-14">$99 MXN</span>
-                  <span class="launch-price-tag">Precio de lanzamiento</span>
+                  <span class="launch-price-tag">50% · Tarifa de lanzamiento</span>
                 </div>
               </div>
               <a id="link-buy-14" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full">
@@ -1007,8 +951,9 @@
                   <p class="plan-card-sub">Hábito consolidado para todo el año</p>
                 </div>
                 <div class="plan-price-col">
+                  <span class="price-regular price-regular-dark">$299 MXN</span>
                   <span class="plan-card-price" id="price-plan-21">$149 MXN</span>
-                  <span class="launch-price-tag launch-price-tag-dark">Precio de lanzamiento</span>
+                  <span class="launch-price-tag launch-price-tag-dark">50% · Tarifa de lanzamiento</span>
                 </div>
               </div>
               <a id="link-buy-21" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-terracotta btn-full">
@@ -1032,7 +977,7 @@
     </div>
 
     <!-- ====================================================================
-         MODAL 4: CONFIRMACIÓN DE PAGO Y DESBLOQUEO AUTOMÁTICO (?unlock=...)
+         MODAL 4: CONFIRMACIÓN DE PAGO Y DESBLOQUEO AUTOMÁTICO
          ==================================================================== -->
     <div id="modal-payment-confirmed" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-payment-title">
       <div class="modal-sheet">
@@ -1048,15 +993,15 @@
             <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
           </div>
 
-          <h3 class="section-title payment-confirm-heading">¡Pago recibido! Tu acceso está activo</h3>
+          <h3 class="section-title payment-confirm-heading">¡Pago recibido! Tu acceso está listo</h3>
           <p id="payment-plan-desc" class="card-caption">
-            Tu Plan de 14 días quedó desbloqueado automáticamente en este dispositivo.
+            Guarda tu código único personal. Con él y tu PIN de 4 dígitos podrás sincronizar tu avance.
           </p>
 
           <div class="unlocked-code-box">
-            <span class="clinical-label">Tu código de acceso</span>
+            <span class="clinical-label">Tu código único de acceso</span>
             <div class="unlocked-code-row">
-              <strong id="payment-unlocked-code" class="unlocked-code-value">ENERO14</strong>
+              <strong id="payment-unlocked-code" class="unlocked-code-value">EC-XXXX</strong>
               <button type="button" id="btn-copy-unlocked-code" class="btn btn-secondary btn-sm">
                 Copiar código
               </button>
@@ -1064,7 +1009,7 @@
           </div>
 
           <p class="payment-ios-tip">
-            Si agregas la app a tu pantalla de inicio después de esto, pega este código si te lo vuelve a pedir.
+            Si agregas la app a tu pantalla de inicio después de esto, pega este código y tu PIN si te lo vuelve a pedir.
           </p>
 
           <button type="button" id="btn-payment-continue" class="btn btn-primary btn-full btn-lg">
@@ -1075,7 +1020,7 @@
     </div>
 
     <!-- ====================================================================
-         MODAL 5: INGRESAR CÓDIGO DE ACCESO ("YA TENGO CÓDIGO")
+         MODAL 5: INGRESAR CÓDIGO ÚNICO + PIN DE 4 DÍGITOS ("YA TENGO CÓDIGO")
          ==================================================================== -->
     <div id="modal-code" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-code-title">
       <div class="modal-sheet">
@@ -1087,11 +1032,11 @@
           </button>
         </div>
         <div class="modal-body">
-          <p class="card-caption">
-            Introduce tu código de acceso (<strong>ENERO14</strong> o <strong>ENERO21</strong>) para desbloquear tu recorrido diario.
-          </p>
-
+          <!-- Paso 1: Código único -->
           <form id="unlock-form" class="unlock-form" novalidate>
+            <p class="card-caption">
+              Introduce tu código único de acceso (ej. <strong>EC-7K4M</strong>) para activar tu plan o recuperar tu progreso en la nube.
+            </p>
             <label for="code-input" class="sr-only">Código de acceso</label>
             <input
               id="code-input"
@@ -1100,15 +1045,47 @@
               autocomplete="off"
               autocapitalize="characters"
               spellcheck="false"
-              placeholder="Ej. ENERO14 o ENERO21"
+              placeholder="Ej. EC-7K4M"
               class="text-input code-input"
               required
             />
             <p id="code-error" class="form-error hidden" role="alert"></p>
 
-            <button type="submit" class="btn btn-primary btn-full btn-lg">
-              <span>Desbloquear mi plan</span>
+            <button type="submit" id="btn-check-code" class="btn btn-primary btn-full btn-lg">
+              <span>Continuar</span>
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </form>
+
+          <!-- Paso 2: Crear o ingresar PIN de 4 dígitos -->
+          <form id="pin-form" class="unlock-form hidden" novalidate>
+            <div class="pin-code-pill">
+              <span class="clinical-label" style="margin:0;">Código</span>
+              <strong id="pin-code-display">EC-XXXX</strong>
+            </div>
+            <p id="pin-instruction" class="card-caption">
+              Crea un PIN personal de 4 dígitos para proteger tu espacio y recuperar tu avance en hasta 2 dispositivos.
+            </p>
+            <label for="pin-input" class="sr-only">PIN de 4 dígitos</label>
+            <input
+              id="pin-input"
+              name="pin"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]{4}"
+              maxlength="4"
+              autocomplete="off"
+              placeholder="••••"
+              class="text-input pin-input"
+              required
+            />
+            <p id="pin-error" class="form-error hidden" role="alert"></p>
+
+            <button type="submit" id="btn-submit-pin" class="btn btn-primary btn-full btn-lg">
+              <span>Activar mi espacio</span>
+            </button>
+            <button type="button" id="btn-pin-back" class="btn btn-ghost btn-full">
+              Cambiar código
             </button>
           </form>
 
@@ -1120,7 +1097,7 @@
     </div>
 
     <!-- ====================================================================
-         MODAL 6: DÍA CAÓTICO (SOS) — RESCATE EN 30 SEGUNDOS
+         MODAL 6: DÍA CAÓTICO (SOS) — RESCATE EN 30 SEGUNDOS + CASCADA
          ==================================================================== -->
     <div id="modal-sos" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-sos-title">
       <div class="modal-sheet">
@@ -1136,17 +1113,35 @@
             Respira conmigo 3 veces lento antes de decidir nada. 4 segundos inhalando, 4 segundos exhalando.
           </p>
 
-          <!-- Guía visual de 3 respiraciones (4s inhala / 4s exhala) -->
+          <!-- Guía visual de 3 respiraciones con cascada SVG de fondo -->
           <div class="sos-breath-stage">
+            <div class="waterfall-bg waterfall-bg-sos" aria-hidden="true">
+              <svg viewBox="0 0 420 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M24 38 C86 30, 148 44, 210 38 C272 32, 336 44, 396 36" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                <path class="wf-stream wf-s1" d="M148 40 C146 100, 144 156, 140 218" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                <path class="wf-stream wf-s3" d="M188 39 C189 102, 190 160, 188 224" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <path class="wf-stream wf-s4" d="M230 39 C232 102, 234 160, 236 224" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                <path class="wf-stream wf-s5" d="M272 40 C275 100, 279 156, 284 218" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M98 228 C154 220, 210 236, 266 228 C302 222, 332 232, 356 226" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+
             <div class="sos-breath-ring" id="sos-breath-ring" aria-hidden="true">
               <div class="sos-breath-core">
                 <span id="sos-breath-phase" class="sos-breath-phase">Inhala</span>
-                <span id="sos-breath-count" class="sos-breath-count">Respiración 1 de 3</span>
+                <span id="sos-breath-count" class="sos-breath-count">1 de 3 · 4s</span>
               </div>
             </div>
-            <button type="button" id="btn-sos-restart" class="btn btn-ghost btn-sm">
-              Reiniciar 3 respiraciones
-            </button>
+
+            <div class="sos-controls-row">
+              <button type="button" id="btn-waterfall-audio-sos" class="audio-toggle-btn" data-waterfall-toggle aria-pressed="false">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c1.8-2 3.6-2 5.4 0s3.6 2 5.4 0 3.6-2 5.4 0 3.6 2 3.8 0"/><path d="M2 17c1.8-2 3.6-2 5.4 0s3.6 2 5.4 0 3.6-2 5.4 0 3.6 2 3.8 0"/><path d="M2 7c1.8-2 3.6-2 5.4 0s3.6 2 5.4 0 3.6-2 5.4 0 3.6 2 3.8 0"/></svg>
+                <span data-waterfall-label>Sonido de cascada</span>
+              </button>
+              <button type="button" id="btn-sos-restart" class="btn btn-ghost btn-sm">
+                Reiniciar
+              </button>
+            </div>
           </div>
 
           <!-- Plan B guardado (Día 10) o recordatorio mínimo viable de 2 min -->

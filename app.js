@@ -45,9 +45,11 @@
     }
   ];
 
-  // Estado persistido en localStorage (solo cuando hay un código real activo)
+  // Estado persistido en localStorage (caché rápida offline + sincronización en D1)
   const DEFAULT_STATE = {
     plan: null, // null | 14 | 21
+    accessCode: null, // Ej. "EC-7K4M"
+    deviceToken: null, // Token único de este dispositivo (máx. 2 en D1)
     onboardingCompleted: false,
     onboardingStep: 1,
     currentDay: 1,
@@ -66,11 +68,22 @@
   let demoEntry = null;
   let demoDraft = { scale: 5, microAction: "", energy: null };
 
+  // Estado de autenticación 2 pasos (código + PIN)
+  let pendingAuth = { code: null, mode: null, planDays: null }; // mode: "activate" | "login"
+  let pendingMpClaim = null;
+
+  // Estado de sonido ambiental de cascada (Web Audio API)
+  let audioCtx = null;
+  let waterfallGain = null;
+  let waterfallNodes = [];
+  let waterfallPlaying = false;
+
   let deferredInstallPrompt = null;
   let oneSignalReady = false;
   let oneSignalInstance = null;
   let toastTimer = null;
   let sosTimers = [];
+  let cloudSyncTimer = null;
 
   // ==========================================================================
   // UTILIDADES
@@ -95,12 +108,177 @@
     return JSON.parse(JSON.stringify(DEFAULT_STATE));
   }
 
-  function saveState() {
+  function saveState(skipCloudSync = false) {
     if (demoMode) return; // Nunca persistir código ni datos de demo
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (err) {
       console.warn("No se pudo guardar en localStorage:", err);
+    }
+    if (!skipCloudSync && state.accessCode && state.deviceToken) {
+      scheduleCloudSync();
+    }
+  }
+
+  function scheduleCloudSync() {
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(async () => {
+      if (!state.accessCode || !state.deviceToken || demoMode) return;
+      try {
+        await fetch("/api/progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            code: state.accessCode,
+            deviceToken: state.deviceToken,
+            progress: {
+              onboardingCompleted: state.onboardingCompleted,
+              currentDay: state.currentDay,
+              freeMode: state.freeMode,
+              notificationSchedule: state.notificationSchedule,
+              entries: state.entries
+            }
+          })
+        });
+      } catch {
+        // Silencioso si está sin conexión: localStorage conserva todo
+      }
+    }, 700);
+  }
+
+  function getTimeGreeting() {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 12) return "Buenos días";
+    if (h >= 12 && h < 19) return "Buenas tardes";
+    return "Buenas noches";
+  }
+
+  // ==========================================================================
+  // SONIDO AMBIENTAL DE CASCADA (100% WEB AUDIO API, CERO MP3 EXTERNOS)
+  // ==========================================================================
+  function updateAudioButtons() {
+    document.querySelectorAll("[data-waterfall-toggle]").forEach((btn) => {
+      btn.classList.toggle("is-playing", waterfallPlaying);
+      btn.setAttribute("aria-pressed", String(waterfallPlaying));
+      const lbl = btn.querySelector("[data-waterfall-label]");
+      if (lbl) {
+        lbl.textContent = waterfallPlaying ? "Cascada activa" : "Sonido de cascada";
+      }
+    });
+  }
+
+  function startWaterfallAudio() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        showToast("Tu navegador no admite audio ambiental.");
+        return;
+      }
+
+      if (!audioCtx) {
+        audioCtx = new AudioCtx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+
+      // Buffer de 4 segundos de ruido marrón/rosa orgánico
+      const sampleRate = audioCtx.sampleRate;
+      const length = sampleRate * 4;
+      const buffer = audioCtx.createBuffer(2, length, sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = buffer.getChannelData(ch);
+        let lastOut = 0;
+        for (let i = 0; i < length; i++) {
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.035 * white) / 1.035;
+          data[i] = lastOut * 2.6;
+        }
+      }
+
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+
+      // Filtro 1: cuerpo cálido de agua cayendo (lowpass 420 Hz)
+      const bodyFilter = audioCtx.createBiquadFilter();
+      bodyFilter.type = "lowpass";
+      bodyFilter.frequency.value = 420;
+      bodyFilter.Q.value = 0.7;
+
+      // Filtro 2: bruma suave de cascada (bandpass 1100 Hz)
+      const mistFilter = audioCtx.createBiquadFilter();
+      mistFilter.type = "bandpass";
+      mistFilter.frequency.value = 1100;
+      mistFilter.Q.value = 0.75;
+
+      const mistGain = audioCtx.createGain();
+      mistGain.gain.value = 0.22;
+
+      // Modulación lenta tipo caudal natural (0.14 Hz)
+      const lfo = audioCtx.createOscillator();
+      lfo.type = "sine";
+      lfo.frequency.value = 0.14;
+      const lfoGain = audioCtx.createGain();
+      lfoGain.gain.value = 95;
+      lfo.connect(lfoGain);
+      lfoGain.connect(bodyFilter.frequency);
+
+      // Ganancia maestra con fade-in suave de 0.8s
+      waterfallGain = audioCtx.createGain();
+      const now = audioCtx.currentTime;
+      waterfallGain.gain.setValueAtTime(0.0001, now);
+      waterfallGain.gain.linearRampToValueAtTime(0.16, now + 0.8);
+
+      source.connect(bodyFilter);
+      source.connect(mistFilter);
+      bodyFilter.connect(waterfallGain);
+      mistFilter.connect(mistGain);
+      mistGain.connect(waterfallGain);
+      waterfallGain.connect(audioCtx.destination);
+
+      source.start(now);
+      lfo.start(now);
+
+      waterfallNodes = [source, lfo];
+      waterfallPlaying = true;
+      updateAudioButtons();
+    } catch {
+      waterfallPlaying = false;
+      updateAudioButtons();
+      showToast("No se pudo iniciar el sonido ambiental.");
+    }
+  }
+
+  function stopWaterfallAudio() {
+    if (!waterfallPlaying) return;
+    waterfallPlaying = false;
+    updateAudioButtons();
+
+    try {
+      if (audioCtx && waterfallGain) {
+        const now = audioCtx.currentTime;
+        waterfallGain.gain.cancelScheduledValues(now);
+        waterfallGain.gain.setValueAtTime(Math.max(waterfallGain.gain.value, 0.0001), now);
+        waterfallGain.gain.linearRampToValueAtTime(0.0001, now + 0.5);
+        const nodesToStop = waterfallNodes.slice();
+        waterfallNodes = [];
+        setTimeout(() => {
+          nodesToStop.forEach((n) => {
+            try { n.stop(); } catch {}
+          });
+        }, 550);
+      }
+    } catch {
+      waterfallNodes = [];
+    }
+  }
+
+  function toggleWaterfallAudio() {
+    if (waterfallPlaying) {
+      stopWaterfallAudio();
+    } else {
+      startWaterfallAudio();
     }
   }
 
@@ -977,6 +1155,13 @@
     const savedEntry = demoMode ? demoEntry : state.entries[key];
     const draft = demoMode ? demoDraft : state.drafts[key];
 
+    // Saludo dinámico según la hora del día y estado del sonido
+    const greetingEl = document.getElementById("dynamic-greeting");
+    if (greetingEl) {
+      greetingEl.textContent = getTimeGreeting();
+    }
+    updateAudioButtons();
+
     // Check-in de energía del día
     renderEnergyCheckin(savedEntry?.energy ?? draft?.energy ?? null);
 
@@ -1683,26 +1868,105 @@
     startSosBreathing();
   }
 
-  function openPaymentConfirmedModal(planDays, unlockedCode) {
+  function openPaymentConfirmedModal(planDays, unlockedCode, needsPinSetup = false) {
     const descEl = document.getElementById("payment-plan-desc");
     const codeEl = document.getElementById("payment-unlocked-code");
+    const btnContinue = document.getElementById("btn-payment-continue");
+
     if (descEl) {
-      descEl.textContent = `Tu Plan de ${planDays} días quedó desbloqueado automáticamente en este dispositivo.`;
+      descEl.textContent = needsPinSetup
+        ? `Tu Plan de ${planDays} días está listo. Guarda tu código único y crea tu PIN de 4 dígitos para proteger tu espacio.`
+        : `Tu Plan de ${planDays} días quedó desbloqueado automáticamente en este dispositivo.`;
     }
     if (codeEl) {
       codeEl.textContent = unlockedCode;
     }
+    if (btnContinue) {
+      btnContinue.textContent = needsPinSetup
+        ? "Crear mi PIN de 4 dígitos y empezar"
+        : "Continuar a mi plan";
+    }
+    pendingMpClaim = needsPinSetup ? { code: unlockedCode, planDays } : null;
     openModal("modal-payment-confirmed");
   }
 
+  function showCodeModalStep(step) {
+    const step1 = document.getElementById("unlock-form");
+    const step2 = document.getElementById("pin-form");
+    const titleEl = document.getElementById("modal-code-title");
+    if (!step1 || !step2) return;
+
+    if (step === 2) {
+      step1.classList.add("hidden");
+      step2.classList.remove("hidden");
+      document.getElementById("pin-code-display").textContent = pendingAuth.code || "";
+      document.getElementById("pin-input").value = "";
+      document.getElementById("pin-error").classList.add("hidden");
+
+      if (pendingAuth.mode === "activate") {
+        if (titleEl) titleEl.textContent = "Crea tu PIN personal";
+        document.getElementById("pin-instruction").textContent =
+          `Plan ${pendingAuth.planDays} días listo. Crea un PIN de 4 dígitos para proteger tu bitácora y sincronizarla en hasta 2 dispositivos.`;
+        document.getElementById("btn-submit-pin").querySelector("span").textContent = "Crear PIN y empezar";
+      } else {
+        if (titleEl) titleEl.textContent = "Ingresa tu PIN";
+        document.getElementById("pin-instruction").textContent =
+          "Este código ya está activo. Ingresa tu PIN de 4 dígitos para recuperar tu progreso desde la nube.";
+        document.getElementById("btn-submit-pin").querySelector("span").textContent = "Recuperar mi progreso";
+      }
+      setTimeout(() => document.getElementById("pin-input")?.focus(), 100);
+    } else {
+      step2.classList.add("hidden");
+      step1.classList.remove("hidden");
+      if (titleEl) titleEl.textContent = "Ingresa tu código";
+      document.getElementById("code-error").classList.add("hidden");
+      setTimeout(() => document.getElementById("code-input")?.focus(), 100);
+    }
+  }
+
   /**
-   * Revisa si la URL trae ?unlock=CODIGO (retorno automático de Mercado Pago).
-   * Si es válido, activa el plan en localStorage, limpia la URL con history.replaceState
-   * y devuelve { plan, code } para mostrar la tarjeta de confirmación.
+   * Revisa retornos automáticos de Mercado Pago:
+   *  1) ?paid=14|21 & payment_id (o collection_id) & status=approved (o collection_status=approved) -> /api/mp/claim
+   *  2) ?unlock=ENERO14|ENERO21 (compatibilidad directa)
    */
-  function handleAutoUnlockFromUrl() {
+  async function handleAutoUnlockFromUrl() {
     try {
       const url = new URL(window.location.href);
+
+      // Flujo 1: Retorno Mercado Pago -> emite código único idempotente en D1
+      const paidPlan = Number(url.searchParams.get("paid"));
+      const paymentId = url.searchParams.get("payment_id") || url.searchParams.get("collection_id");
+      const mpStatus = (
+        url.searchParams.get("status") ||
+        url.searchParams.get("collection_status") ||
+        ""
+      ).toLowerCase();
+
+      if ((paidPlan === 14 || paidPlan === 21) && paymentId && mpStatus === "approved") {
+        // Limpiar parámetros de la barra inmediatamente
+        ["paid", "payment_id", "collection_id", "status", "collection_status", "preference_id", "merchant_order_id", "payment_type"].forEach(
+          (k) => url.searchParams.delete(k)
+        );
+        const cleanPath =
+          url.pathname +
+          (url.searchParams.toString() ? `?${url.searchParams.toString()}` : "") +
+          url.hash;
+        window.history.replaceState({}, document.title, cleanPath);
+
+        const res = await fetch("/api/mp/claim", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ planDays: paidPlan, paymentId, status: "approved" })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok && data.code) {
+          return { plan: data.planDays, code: data.code, needsPinSetup: true };
+        }
+        showToast(data.error || "No se pudo validar el pago automáticamente.");
+        return null;
+      }
+
+      // Flujo 2: Compatibilidad ?unlock=ENERO14|ENERO21
       const rawParam = url.searchParams.get("unlock");
       if (!rawParam) return null;
 
@@ -1722,7 +1986,6 @@
 
       if (!targetPlan) return null;
 
-      // Si ya tenía un plan activo (ej. upgrade de 14 a 21), conservamos su progreso
       const hadExistingPlan = Boolean(state.plan);
       demoMode = false;
       state.plan = targetPlan;
@@ -1734,7 +1997,6 @@
       }
       saveState();
 
-      // Limpiar ?unlock=... de la barra de direcciones sin recargar
       url.searchParams.delete("unlock");
       const cleanPath =
         url.pathname +
@@ -1742,7 +2004,7 @@
         url.hash;
       window.history.replaceState({}, document.title, cleanPath);
 
-      return { plan: targetPlan, code: matchedCode };
+      return { plan: targetPlan, code: matchedCode, needsPinSetup: false };
     } catch {
       return null;
     }
@@ -1899,8 +2161,13 @@
   // MANEJADORES DE EVENTOS
   // ==========================================================================
   function bindEvents() {
-    // 1. Mini-landing y bottom sheet "Ya tengo código"
+    // 1. Mini-landing, audio de cascada y bottom sheet "Ya tengo código" (Código + PIN 4 dígitos)
+    document.querySelectorAll("[data-waterfall-toggle]").forEach((btn) => {
+      btn.addEventListener("click", toggleWaterfallAudio);
+    });
+
     document.getElementById("btn-open-code-sheet")?.addEventListener("click", () => {
+      showCodeModalStep(1);
       openModal("modal-code");
     });
 
@@ -1909,43 +2176,165 @@
       document.getElementById("landing-plans")?.scrollIntoView({ behavior: "smooth" });
     });
 
-    document.getElementById("preview-accordion-trigger")?.addEventListener("click", () => {
-      toggleFluidAccordion("preview-accordion-trigger", "preview-accordion-panel");
+    document.getElementById("btn-pin-back")?.addEventListener("click", () => {
+      showCodeModalStep(1);
     });
 
-    document.getElementById("preview-scale-slider")?.addEventListener("input", (e) => {
-      updatePreviewSliderVisuals(e.target.value);
-    });
-
-    document.getElementById("unlock-form").addEventListener("submit", (e) => {
+    // Paso 1: Verificar código único contra D1 (/api/auth/check)
+    document.getElementById("unlock-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = document.getElementById("code-input");
       const errorEl = document.getElementById("code-error");
-      const entered = input.value.trim().toUpperCase();
+      const submitBtn = document.getElementById("btn-check-code");
+      const entered = input.value.trim().toUpperCase().replace(/\s+/g, "");
 
-      const code14 = (CONFIG.CODIGOS?.PLAN_14 || "ENERO14").toUpperCase();
-      const code21 = (CONFIG.CODIGOS?.PLAN_21 || "ENERO21").toUpperCase();
-
-      if (entered === code14) {
-        state.plan = 14;
-      } else if (entered === code21) {
-        state.plan = 21;
-      } else {
-        errorEl.textContent = `Código no reconocido. Verifica tu código (${code14} o ${code21}) e intenta de nuevo.`;
+      if (!entered) {
+        errorEl.textContent = "Ingresa tu código de acceso.";
         errorEl.classList.remove("hidden");
         input.focus();
         return;
       }
 
-      demoMode = false;
       errorEl.classList.add("hidden");
-      closeModal("modal-code");
-      state.onboardingCompleted = false;
-      state.onboardingStep = 1;
-      state.currentDay = 1;
-      state.activeView = "day";
-      saveState();
-      renderApp();
+      if (submitBtn) submitBtn.disabled = true;
+
+      const code14 = (CONFIG.CODIGOS?.PLAN_14 || "ENERO14").toUpperCase();
+      const code21 = (CONFIG.CODIGOS?.PLAN_21 || "ENERO21").toUpperCase();
+
+      try {
+        const res = await fetch("/api/auth/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: entered })
+        });
+
+        // Si estamos en un servidor estático sin Pages Functions (404 HTML o 501), permitir códigos locales ENERO14/ENERO21
+        const ctype = res.headers.get("content-type") || "";
+        if (!ctype.includes("application/json")) {
+          if (entered === code14 || entered === code21) {
+            demoMode = false;
+            closeModal("modal-code");
+            state.plan = entered === code21 ? 21 : 14;
+            state.onboardingCompleted = false;
+            state.onboardingStep = 1;
+            state.currentDay = 1;
+            state.activeView = "day";
+            saveState(true);
+            renderApp();
+            return;
+          }
+          throw new Error("Servicio de códigos no disponible en vista local.");
+        }
+
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          // Fallback opcional para códigos legacy si aún se usan en pruebas
+          if (entered === code14 || entered === code21) {
+            demoMode = false;
+            closeModal("modal-code");
+            state.plan = entered === code21 ? 21 : 14;
+            state.onboardingCompleted = false;
+            state.onboardingStep = 1;
+            state.currentDay = 1;
+            state.activeView = "day";
+            saveState(true);
+            renderApp();
+            return;
+          }
+          throw new Error(data.error || "Código no encontrado.");
+        }
+
+        pendingAuth = {
+          code: data.code,
+          planDays: data.planDays,
+          mode: data.status === "unused" ? "activate" : "login"
+        };
+        showCodeModalStep(2);
+      } catch (err) {
+        errorEl.textContent = err.message || "No se pudo verificar tu código.";
+        errorEl.classList.remove("hidden");
+        input.focus();
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+
+    // Paso 2: Activar con PIN nuevo (/api/auth/activate) o recuperar progreso (/api/auth/login)
+    document.getElementById("pin-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pinInput = document.getElementById("pin-input");
+      const errEl = document.getElementById("pin-error");
+      const submitBtn = document.getElementById("btn-submit-pin");
+      const pin = pinInput.value.trim();
+
+      if (!/^\d{4}$/.test(pin)) {
+        errEl.textContent = "Ingresa exactamente 4 números.";
+        errEl.classList.remove("hidden");
+        pinInput.focus();
+        return;
+      }
+
+      errEl.classList.add("hidden");
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        const endpoint =
+          pendingAuth.mode === "activate" ? "/api/auth/activate" : "/api/auth/login";
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            code: pendingAuth.code,
+            pin,
+            deviceToken: state.deviceToken || undefined
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          if (data.alreadyActive) {
+            pendingAuth.mode = "login";
+            showCodeModalStep(2);
+          }
+          throw new Error(data.error || "No se pudo completar el acceso.");
+        }
+
+        const remoteProgress = data.progress && typeof data.progress === "object" ? data.progress : {};
+        const hasRemoteEntries =
+          remoteProgress.entries && Object.keys(remoteProgress.entries).length > 0;
+
+        demoMode = false;
+        state = {
+          ...cloneDefaultState(),
+          plan: data.planDays,
+          accessCode: data.code,
+          deviceToken: data.deviceToken,
+          onboardingCompleted:
+            pendingAuth.mode === "login"
+              ? Boolean(remoteProgress.onboardingCompleted ?? hasRemoteEntries)
+              : false,
+          onboardingStep: 1,
+          currentDay: Number(remoteProgress.currentDay) || 1,
+          freeMode: Boolean(remoteProgress.freeMode),
+          notificationSchedule: remoteProgress.notificationSchedule || "manana_08",
+          entries: remoteProgress.entries || {},
+          activeView: "day"
+        };
+
+        saveState(true);
+        closeModal("modal-code");
+        renderApp();
+        showToast(
+          pendingAuth.mode === "activate"
+            ? `Espacio activado · Plan ${data.planDays} días`
+            : "Progreso recuperado desde la nube"
+        );
+      } catch (err) {
+        errEl.textContent = err.message || "Error al validar tu PIN.";
+        errEl.classList.remove("hidden");
+        pinInput.focus();
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     });
 
     // Probar Día 1 gratis (modo demo sin guardar código)
@@ -2279,6 +2668,16 @@
 
     document.getElementById("btn-payment-continue").addEventListener("click", () => {
       closeModal("modal-payment-confirmed");
+      if (pendingMpClaim) {
+        pendingAuth = {
+          code: pendingMpClaim.code,
+          planDays: pendingMpClaim.planDays,
+          mode: "activate"
+        };
+        pendingMpClaim = null;
+        showCodeModalStep(2);
+        openModal("modal-code");
+      }
     });
 
     document.querySelectorAll("[data-guide-tab]").forEach((btn) => {
@@ -2429,9 +2828,15 @@
   registerPwaServiceWorker();
   initOneSignal();
   bindEvents();
-  const autoUnlocked = handleAutoUnlockFromUrl();
   renderApp();
-  if (autoUnlocked) {
-    openPaymentConfirmedModal(autoUnlocked.plan, autoUnlocked.code);
-  }
+  handleAutoUnlockFromUrl().then((autoUnlocked) => {
+    if (autoUnlocked) {
+      renderApp();
+      openPaymentConfirmedModal(
+        autoUnlocked.plan,
+        autoUnlocked.code,
+        Boolean(autoUnlocked.needsPinSetup)
+      );
+    }
+  });
 })();

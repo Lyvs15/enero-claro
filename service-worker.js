@@ -10,7 +10,7 @@
  *   para convivir sin conflictos con OneSignal (scope "/onesignal/").
  */
 
-const CACHE_NAME = "enero-claro-v2.0.0";
+const CACHE_NAME = "enero-claro-v3.0.0";
 
 const APP_SHELL_ASSETS = [
   "/",
@@ -58,11 +58,14 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Nunca interceptar OneSignal ni su worker
+  // Nunca interceptar OneSignal, rutas /api/* ni el panel privado /admin.html
   if (
     url.hostname.includes("onesignal.com") ||
     url.pathname.includes("OneSignalSDK") ||
-    url.pathname.startsWith("/onesignal/")
+    url.pathname.startsWith("/onesignal/") ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname === "/admin.html" ||
+    url.pathname === "/admin"
   ) {
     return;
   }

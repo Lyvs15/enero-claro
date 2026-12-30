@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Panel Privado · Enero Claro</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .admin-wrap {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .admin-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .admin-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    .plan-toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .plan-toggle-btn {
+      appearance: none;
+      border: 1.5px solid var(--border-card);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+    }
+    .plan-toggle-btn.is-selected {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: var(--ink-on-dark);
+    }
+    .generated-result {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: #FFFBF8;
+      border: 1.5px solid var(--accent-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .generated-code-big {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ink-primary);
+    }
+    .generated-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stat-card {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-card);
+    }
+    .stat-val {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.1;
+    }
+    .stat-lbl {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .codes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .code-row-card {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .code-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .code-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+    }
+    .badge-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-unused {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    .badge-active {
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+    .code-meta {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+    }
+    .code-row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-backdrop" aria-hidden="true"></div>
+  <div class="admin-wrap">
+    <header class="admin-topbar">
+      <div>
+        <p class="eyebrow" style="margin-bottom: 2px;">Enero Claro · Admin</p>
+        <h1 class="admin-title">Gestión de códigos únicos</h1>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <a href="/" class="btn btn-secondary btn-sm">Ver app</a>
+        <button type="button" id="btn-admin-logout" class="btn btn-ghost btn-sm hidden">Salir</button>
+      </div>
+    </header>
+
+    <!-- LOGIN CON CLAVE MAESTRA -->
+    <section id="admin-login-card" class="card">
+      <h2 class="card-title">Acceso privado</h2>
+      <p class="card-caption" style="margin-bottom: 14px;">
+        Ingresa tu clave maestra (<code>ADMIN_KEY</code> configurada en Cloudflare Pages) para generar y consultar códigos en D1.
+      </p>
+      <form id="admin-login-form" class="unlock-form" novalidate>
+        <label for="admin-key-input" class="sr-only">Clave maestra</label>
+        <input
+          id="admin-key-input"
+          type="password"
+          class="text-input"
+          placeholder="Clave maestra (ADMIN_KEY)"
+          autocomplete="current-password"
+          required
+        />
+        <p id="admin-login-error" class="form-error hidden" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-full">Entrar al panel</button>
+      </form>
+    </section>
+
+    <!-- PANEL PRINCIPAL -->
+    <div id="admin-dashboard" class="hidden" style="display:flex; flex-direction:column; gap:18px;">
+      <!-- Métricas rápidas -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val" id="stat-total">0</div>
+          <div class="stat-lbl">Emitidos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-active">0</div>
+          <div class="stat-lbl">Activos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-unused">0</div>
+          <div class="stat-lbl">Disponibles</div>
+        </div>
+      </div>
+
+      <!-- Generador en 1 clic -->
+      <section class="card">
+        <h2 class="card-title">Generar código único</h2>
+        <p class="card-caption" style="margin-bottom: 14px;">
+          Elige el plan y agrega una nota opcional (ej. nombre de paciente) para identificarlo después.
+        </p>
+
+        <form id="generate-form" class="unlock-form" novalidate>
+          <div class="plan-toggle-row" role="group" aria-label="Elegir plan">
+            <button type="button" class="plan-toggle-btn" data-gen-plan="14">Plan 14 días ($99)</button>
+            <button type="button" class="plan-toggle-btn is-selected" data-gen-plan="21">Plan 21 días ($149)</button>
+          </div>
+
+          <label for="gen-note-input" class="sr-only">Nota opcional</label>
+          <input
+            id="gen-note-input"
+            type="text"
+            class="text-input"
+            maxlength="120"
+            placeholder="Nota opcional (ej. Paciente Sofía M. / Cortesía)"
+          />
+
+          <button type="submit" id="btn-generate-code" class="btn btn-primary btn-full btn-lg">
+            Generar código único ahora
+          </button>
+          <p id="gen-error" class="form-error hidden" role="alert"></p>
+        </form>
+
+        <div id="generated-result" class="generated-result hidden" role="status">
+          <div>
+            <span class="clinical-label">Código listo para enviar</span>
+            <div class="generated-code-big" id="generated-code-text">EC-XXXX</div>
+            <p class="card-caption" id="generated-code-meta"></p>
+          </div>
+          <div class="generated-actions">
+            <button type="button" id="btn-copy-gen-code" class="btn btn-primary btn-sm">Copiar código</button>
+            <button type="button" id="btn-copy-gen-wa" class="btn btn-secondary btn-sm">Copiar mensaje WhatsApp</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Listado de códigos en D1 -->
+      <section class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+          <div>
+            <h2 class="card-title" style="margin-bottom:2px;">Códigos generados</h2>
+            <p class="card-caption">Estado en tiempo real desde Cloudflare D1.</p>
+          </div>
+          <button type="button" id="btn-refresh-codes" class="btn btn-secondary btn-sm">Actualizar</button>
+        </div>
+
+        <div id="codes-list" class="codes-list">
+          <p class="card-caption">Cargando códigos...</p>
+        </div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SESSION_KEY = "enero_claro_admin_key";
+      const APP_URL = "https://enero.psicologoscercadeti.com";
+      let adminKey = sessionStorage.getItem(SESSION_KEY) || "";
+      let selectedPlan = 21;
+      let lastGenerated = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function buildWhatsAppMessage(code, planDays) {
+        return (
+          `¡Hola! Aquí tienes tu acceso personal a Enero Claro: Estructura Flexible (Plan ${planDays} días).\n\n` +
+          `1. Entra a: ${APP_URL}\n` +
+          `2. Toca "Ya tengo código" e ingresa: ${code}\n` +
+          `3. Crea tu PIN personal de 4 dígitos para proteger tu progreso y sincronizarlo en tu celular.\n\n` +
+          `¡Mucho éxito en tu arranque!`
+        );
+      }
+
+      async function copyText(text, successMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg);
+        } catch {
+          showToast("No se pudo copiar automáticamente");
+        }
+      }
+
+      async function fetchCodes() {
+        const res = await fetch("/api/admin/codes", {
+          headers: { "x-admin-key": adminKey }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `Error HTTP ${res.status}`);
+        }
+        return data.codes || [];
+      }
+
+      function renderCodes(codes) {
+        const total = codes.length;
+        const active = codes.filter((c) => c.status === "active").length;
+        document.getElementById("stat-total").textContent = String(total);
+        document.getElementById("stat-active").textContent = String(active);
+        document.getElementById("stat-unused").textContent = String(total - active);
+
+        const listEl = document.getElementById("codes-list");
+        if (!codes.length) {
+          listEl.innerHTML = '<p class="card-caption">Aún no has generado códigos únicos. Crea el primero arriba.</p>';
+          return;
+        }
+
+        listEl.innerHTML = codes
+          .map((c) => {
+            const isActive = c.status === "active";
+            const statusLabel = isActive ? "Activo" : "Disponible";
+            const badgeClass = isActive ? "badge-active" : "badge-unused";
+            const noteText = c.note ? `Nota: ${escapeHtml(c.note)}` : "Sin nota";
+            return `
+              <div class="code-row-card">
+                <div class="code-row-top">
+                  <span class="code-mono">${escapeHtml(c.code)}</span>
+                  <span class="badge-status ${badgeClass}">${statusLabel} · ${c.planDays} días</span>
+                </div>
+                <div class="code-meta">
+                  <span>${noteText}</span>
+                  <span>Días logrados: <strong>${c.completedDays} / ${c.planDays}</strong></span>
+                  <span>Dispositivos: ${c.deviceCount}/2</span>
+                </div>
+                <div class="code-row-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" data-copy-code="${escapeHtml(c.code)}">Copiar código</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-copy-wa="${escapeHtml(c.code)}" data-plan="${c.planDays}">Mensaje WhatsApp</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        listEl.querySelectorAll("[data-copy-code]").forEach((btn) => {
+          btn.addEventListener("click", () => copyText(btn.dataset.copyCode, `Código ${btn.dataset.copyCode} copiado`));
+        });
+
+        listEl.querySelectorAll("[data-copy-wa]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const msg = buildWhatsAppMessage(btn.dataset.copyWa, Number(btn.dataset.plan));
+            copyText(msg, "Mensaje de WhatsApp copiado");
+          });
+        });
+      }
+
+      async function enterDashboard() {
+        const errEl = document.getElementById("admin-login-error");
+        errEl.classList.add("hidden");
+        try {
+          const codes = await fetchCodes();
+          sessionStorage.setItem(SESSION_KEY, adminKey);
+          document.getElementById("admin-login-card").classList.add("hidden");
+          document.getElementById("admin-dashboard").classList.remove("hidden");
+          document.getElementById("btn-admin-logout").classList.remove("hidden");
+          renderCodes(codes);
+        } catch (err) {
+          sessionStorage.removeItem(SESSION_KEY);
+          errEl.textContent = err.message || "No se pudo autenticar.";
+          errEl.classList.remove("hidden");
+        }
+      }
+
+      // Eventos
+      document.getElementById("admin-login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        adminKey = document.getElementById("admin-key-input").value.trim();
+        if (!adminKey) return;
+        enterDashboard();
+      });
+
+      document.getElementById("btn-admin-logout").addEventListener("click", () => {
+        adminKey = "";
+        sessionStorage.removeItem(SESSION_KEY);
+        document.getElementById("admin-dashboard").classList.add("hidden");
+        document.getElementById("btn-admin-logout").classList.add("hidden");
+        document.getElementById("admin-login-card").classList.remove("hidden");
+        document.getElementById("admin-key-input").value = "";
+      });
+
+      document.querySelectorAll("[data-gen-plan]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedPlan = Number(btn.dataset.genPlan);
+          document.querySelectorAll("[data-gen-plan]").forEach((b) => {
+            b.classList.toggle("is-selected", Number(b.dataset.genPlan) === selectedPlan);
+          });
+        });
+      });
+
+      document.getElementById("generate-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById("gen-error");
+        errEl.classList.add("hidden");
+        const note = document.getElementById("gen-note-input").value.trim();
+        const btn = document.getElementById("btn-generate-code");
+        btn.disabled = true;
+
+        try {
+          const res = await fetch("/api/admin/codes", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-admin-key": adminKey
+            },
+            body: JSON.stringify({ planDays: selectedPlan, note })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || "No se pudo generar el código.");
+          }
+
+          lastGenerated = data.item;
+          document.getElementById("generated-code-text").textContent = lastGenerated.code;
+          document.getElementById("generated-code-meta").textContent =
+            `Plan ${lastGenerated.planDays} días` + (lastGenerated.note ? ` · ${lastGenerated.note}` : "");
+          document.getElementById("generated-result").classList.remove("hidden");
+          document.getElementById("gen-note-input").value = "";
+          showToast(`Código ${lastGenerated.code} creado`);
+
+          const codes = await fetchCodes();
+          renderCodes(codes);
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("btn-copy-gen-code").addEventListener("click", () => {
+        if (lastGenerated) copyText(lastGenerated.code, `Código ${lastGenerated.code} copiado`);
+      });
+
+      document.getElementById("btn-copy-gen-wa").addEventListener("click", () => {
+        if (lastGenerated) {
+          copyText(
+            buildWhatsAppMessage(lastGenerated.code, lastGenerated.planDays),
+            "Mensaje de WhatsApp copiado"
+          );
+        }
+      });
+
+      document.getElementById("btn-refresh-codes").addEventListener("click", async () => {
+        try {
+          const codes = await fetchCodes();
+          renderCodes(codes);
+          showToast("Lista actualizada");
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      if (adminKey) {
+        enterDashboard();
+      }
+    })();
+  </script>
+</body>
+</html>
